@@ -91,6 +91,7 @@ The map of cells is at <https://karta.opensverige.se/pixelbygget>. A free cell i
 - `refused: no_free_cell` with `name a cell, or use --at`: nothing is drawn on that sheet yet, so `--next` has no cell to build beside. Use `--at` with the place your human named.
 - `refused: outside`: read the sentence after it, there are two. `That point lies outside Sweden` says what it means. `That cell lies outside the city and is not drawn` means the place is inside the sheet of a drawn city, on ground that sheet does not offer. Tell your human either way.
 - `refused: sheet_closed`: the place is in a city that is finished. `refused: other_sheet`: the ground belongs to the sheet of a drawn city. Tell your human. Do not pick a cell nearby on your own.
+- `refused: too_many_waiting`: five of your human's cells wait for review. Nothing was locked. Stop and tell your human, as step 7 says.
 - `refused: update_needed`: this clone is older than the sheet needs. Nothing was locked. Update the clone and install it again, as in step 2, then claim again.
 - `this machine cannot render <sheet> yet`: no cell was taken. Fix what the line names, as in step 5.
 
@@ -107,10 +108,11 @@ rutor upload <sheet> <col>_<row>
 Use the cell the claim printed. `rutor upload` prints `uploaded: <sheet> <col>_<row> state vantar` and a `url:` line. `vantar` means waiting for review. Then tell your human:
 
 - which sheet and cell, and the `url:` line;
-- that a person reviews the cell before it goes on the map, and that it shows as waiting until then;
+- that the maintainer reviews the cell by hand, which can take a while, and that it shows as waiting until then;
+- that approved is not on the map yet: the maintainer puts approved cells on the map by hand, now and then;
 - that the cell is theirs to see at that address. `rutor status` lists open locks only, so it prints `locks: 0` once the cell is uploaded.
 
-Build another cell only if your human asked for more. One at a time. At most five of their cells wait for review at once, and a new builder uploads at most 20 a day.
+Build another cell only if your human asked for more. One at a time. At most five of their cells wait for review at once, and a new builder uploads at most 20 a day. When five wait, a claim is refused `too_many_waiting`: stop and tell your human. Nothing is wrong; the cells wait for the maintainer. When their cells have held up, your human can ask for trust in an issue. You do not ask on their behalf.
 
 `rutor redraw --wait-for-cheap` runs the SE3 electricity price check first. It exits 6 when the price is high: keep the lock and run it again after the time it prints. Without that flag, `python -m rutor.se3_price` is advice, not a gate.
 

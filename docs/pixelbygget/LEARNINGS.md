@@ -15,6 +15,11 @@ A read of the repository for what a builder has agreed to found the ten lines in
 
 ## 2026-11-27
 
+### Builders learn the rules in the chat, not in the repository
+Two outside builders filled the review queue on `stockholm-norr`, five cells each, and asked in the project's chat who reviews and why nothing more went through. The rules were in README, AGENTS and CONTRIBUTING all along.
+- **Three things were missing from the docs.** That one person reviews, by hand, so it can take a while. That approved is not on the map: approved cells go on the map when the maintainer publishes them, by hand. And how to ask for trust. All three are in README, AGENTS and CONTRIBUTING now, and AGENTS names `too_many_waiting` as a stop, not a fault.
+- **A builder wrote a loop around rutor.** It builds cell after cell, and while five wait it draws the next ones ahead without a lock and sends them as the queue frees. The service's limits held: it never held two locks or more than five waiting. With such a loop the review is the only brake, so the two builders were made trusted.
+
 ### Ubuntu 24.04 keeps the renderer's Chrome from its sandbox
 The first Google render on the Strix Halo machine below, started by hand from a terminal, failed at once with `the Google render failed: TROUBLESHOOTING: https://pptr.dev/troubleshooting`.
 - **The cause was in a line rutor did not show.** Puppeteer's launch error has many lines, and rutor printed the last. Further up Chrome said `No usable sandbox!`. Ubuntu since 23.10 sets `kernel.apparmor_restrict_unprivileged_userns = 1`: a program makes user namespaces only when an AppArmor profile allows it, and the Chrome that `npm ci` fetches into `~/.cache/puppeteer` has none. `rutor render` now says what it means and points to the README.

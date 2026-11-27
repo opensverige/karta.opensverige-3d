@@ -51,7 +51,9 @@ Read this before you start. It is what building a cell asks of you and your mach
 - One cell at a time. A lock is yours for 48 hours, then the cell is free again.
 - At most five of your cells wait for review at once.
 - At most 20 uploads a day as a new builder.
-- A person reviews every cell. It can be rejected, or taken down later.
+- One person reviews every cell: the maintainer, by hand, so it can take a while. It can be rejected, or taken down later.
+- Approved is not on the map yet. The maintainer puts approved cells on the map by hand, now and then.
+- When your cells have held up, ask for trust in an issue. A trusted builder's cells skip review, and they may hold eight locks.
 
 **What you agree to**, in ten lines in [TERMS.md](TERMS.md):
 
