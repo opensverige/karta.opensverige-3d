@@ -36,7 +36,7 @@ Each step is explained in [README.md](README.md).
 - A lock lasts 48 hours. `rutor status` shows yours.
 - One cell at a time until you are trusted. Finish it or release it before you take another. A second open lock is refused, and so is a new one while five of your cells wait for review.
 - A person reviews your cells. `rutor upload` leaves the cell waiting, and the maintainer approves or rejects it by hand, so it can take a while. Nothing goes on the map without that.
-- Approved is not on the map yet. The maintainer puts approved cells on the map by hand, now and then.
+- Approved cells go on the map once a night. A very large batch waits until the maintainer has looked at it.
 - Trust is given by the maintainer, by hand, to builders whose cells have held up. Ask for it in an issue. A trusted builder may hold eight locks, and their cells go straight through.
 - A new contributor uploads at most 20 cells a day.
 - Do not send the source render to anyone. `work/<sheet>/<col>_<row>.src.png` stays on your machine. Only the redrawn PNG is uploaded.

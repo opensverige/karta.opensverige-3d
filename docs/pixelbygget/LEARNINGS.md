@@ -4,6 +4,12 @@ What we tried, what we measured and what we changed. Newest first. One entry per
 
 ## 2026-11-28
 
+### A builder took Cesium's monthly limit for the project's
+A trusted builder drawing a new town asked who lifts "the limit of 1 000 cells a month", and why some flat cells were skipped. Both answers were in the repository, spread over long paragraphs.
+- **The 1 000 a month is the builder's free Cesium ion account.** The service has no monthly limit. README and AGENTS now say so where they name the account.
+- **The skipped cells were fields.** The 20 cells the builder gave back all lie on farmland at the edge of the town. The flat check did its job.
+- **The rules now stand in one section,** "Before you draw" at the top of the README, short enough to link in the chat. Approved cells go on the map once a night from this day, so "by hand, now and then" is gone from README, AGENTS and CONTRIBUTING.
+
 ### Nothing showed who had accepted which terms
 A read of the repository for what a builder has agreed to found the ten lines in order, and no record of the yes.
 - **The service kept no terms at all.** `rutor login` refused without a yes, and that was the only proof: code that asks, not a line that says who answered.

@@ -43,7 +43,7 @@ Every sheet but `goteborg-norr` is drawn from Google's 3D tiles: `stockholm-norr
 A sheet drawn from Google's tiles asks three things more of your human. Tell them now, before the terms and before anything large is installed:
 
 - **Node 22 or newer** on the machine. They install it themselves if it is missing.
-- **Their own Cesium ion account**, which is free, and a token from it. Do not make the account for them.
+- **Their own Cesium ion account**, which is free, and a token from it. Do not make the account for them. A free account covers about 1 000 cells a month. That limit is Cesium's; the project has no monthly limit.
 - **A choice.** The sheet is drawn from Google's 3D tiles through that account. Google's policy does not allow deriving new content from its tiles. Show them point 10 of TERMS.md. They decide.
 
 Ask whether they want to go on. If they do not, there is no cell to build today: say so, and offer a code change. This holds also when they named the cell or the place themselves.
@@ -109,7 +109,7 @@ Use the cell the claim printed. `rutor upload` prints `uploaded: <sheet> <col>_<
 
 - which sheet and cell, and the `url:` line;
 - that the maintainer reviews the cell by hand, which can take a while, and that it shows as waiting until then;
-- that approved is not on the map yet: the maintainer puts approved cells on the map by hand, now and then;
+- that approved cells go on the map once a night, so an approved cell is not on the map at once;
 - that the cell is theirs to see at that address. `rutor status` lists open locks only, so it prints `locks: 0` once the cell is uploaded.
 
 Build another cell only if your human asked for more. One at a time. At most five of their cells wait for review at once, and a new builder uploads at most 20 a day. When five wait, a claim is refused `too_many_waiting`: stop and tell your human. Nothing is wrong; the cells wait for the maintainer. When their cells have held up, your human can ask for trust in an issue. You do not ask on their behalf.
