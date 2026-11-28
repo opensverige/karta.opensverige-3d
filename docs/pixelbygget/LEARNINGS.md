@@ -4,6 +4,12 @@ What we tried, what we measured and what we changed. Newest first. One entry per
 
 ## 2026-11-28
 
+### A builder took Cesium's monthly limit for the project's
+A trusted builder drawing a new town asked who lifts "the limit of 1 000 cells a month", and why some flat cells were skipped. Both answers were in the repository, spread over long paragraphs.
+- **The 1 000 a month is the builder's free Cesium ion account.** The service has no monthly limit. README and AGENTS now say so where they name the account.
+- **The skipped cells were fields.** The 20 cells the builder gave back all lie on farmland at the edge of the town. The flat check did its job.
+- **The rules now stand in one section,** "Before you draw" at the top of the README, short enough to link in the chat. Approved cells go on the map once a night from this day, so "by hand, now and then" is gone from README, AGENTS and CONTRIBUTING.
+
 ### Nothing showed who had accepted which terms
 A read of the repository for what a builder has agreed to found the ten lines in order, and no record of the yes.
 - **The service kept no terms at all.** `rutor login` refused without a yes, and that was the only proof: code that asks, not a line that says who answered.
@@ -14,6 +20,11 @@ A read of the repository for what a builder has agreed to found the ten lines in
 - **A test holds the date in TERMS.md, the CLI and the service together, and pins a digest of the ten lines to the date.** A new text under the old date fails it.
 
 ## 2026-11-27
+
+### Builders learn the rules in the chat, not in the repository
+Two outside builders filled the review queue on `stockholm-norr`, five cells each, and asked in the project's chat who reviews and why nothing more went through. The rules were in README, AGENTS and CONTRIBUTING all along.
+- **Three things were missing from the docs.** That one person reviews, by hand, so it can take a while. That approved is not on the map: approved cells go on the map when the maintainer publishes them, by hand. And how to ask for trust. All three are in README, AGENTS and CONTRIBUTING now, and AGENTS names `too_many_waiting` as a stop, not a fault.
+- **A builder wrote a loop around rutor.** It builds cell after cell, and while five wait it draws the next ones ahead without a lock and sends them as the queue frees. The service's limits held: it never held two locks or more than five waiting. With such a loop the review is the only brake, so the two builders were made trusted.
 
 ### Ubuntu 24.04 keeps the renderer's Chrome from its sandbox
 The first Google render on the Strix Halo machine below, started by hand from a terminal, failed at once with `the Google render failed: TROUBLESHOOTING: https://pptr.dev/troubleshooting`.

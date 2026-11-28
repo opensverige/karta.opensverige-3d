@@ -16,6 +16,41 @@ python -m pip install -e "cli[render]"
 
 To try `rutor render` against a real service, run one on your machine with `service/scripts/local.sh`. It needs no GitHub app and no real token.
 
+## Before you draw
+
+The rules of the map in one place. Your agent reads the same rules in [AGENTS.md](AGENTS.md).
+
+**What to draw**
+
+- Built-up ground the map does not have yet: houses and streets, a district, a whole town.
+- Never a city that is finished. Its cells are not offered.
+- Not fields or open water. Where under a tenth of a cell rises above the ground, `rutor render` stops with `flat:`. The redraw would make a smeared photo of it. Give the cell back with `rutor release <sheet> <col>_<row>`.
+- `--flat-ok` is for a person who has looked at the picture and wants that cell drawn. Never put it in a script or a loop.
+
+**Where the picture comes from**
+
+- Every free cell today, on `stockholm-norr` and in every new place, is drawn from Google's 3D tiles through your own Cesium ion token.
+- Google has 3D houses in the larger towns, not everywhere. Where it has none, the cell comes out flat.
+- Lantmäteriet's open photo is not used yet.
+
+**The limits**
+
+- A new builder: one lock at a time, five cells waiting for review, 20 uploads a day.
+- A trusted builder: eight locks, no review and no daily limit.
+- A lock lasts 48 hours. Then the cell is free again.
+- The project has no monthly limit. The "about 1 000 cells a month" belongs to your free Cesium ion account. A larger plan is between you and Cesium.
+
+**From upload to map**
+
+1. You upload. A new builder's cell waits for review.
+2. One person reviews: the maintainer, by hand. It can take a while.
+3. Approved cells go on the map once a night. A very large batch waits until the maintainer has looked at it.
+4. A cell can be taken down later.
+
+**Trust**
+
+- When your cells have held up, ask for trust in an issue. The maintainer gives it by hand.
+
 ## What you need
 
 Read this before you start. It is what building a cell asks of you and your machine.
@@ -37,8 +72,8 @@ Read this before you start. It is what building a cell asks of you and your mach
 **Accounts, all free**
 
 - GitHub. You log in with it, and your login is shown on your cells.
-- Cesium ion, for `stockholm-norr`. A free account covers about 1 000 cells a month.
-- Lantmäteriet. Not needed yet. It comes when new towns open, for the national orthophoto.
+- Cesium ion, for `stockholm-norr` and every new place. A free account covers about 1 000 cells a month. That limit is Cesium's, not the project's.
+- Lantmäteriet. Not needed: its open photo is not used yet.
 
 **What it costs you**
 
@@ -46,12 +81,7 @@ Read this before you start. It is what building a cell asks of you and your mach
 - For each cell: the redraw takes about two minutes on an RTX 5070, and the source render a few minutes more.
 - The electricity is yours. `rutor redraw --wait-for-cheap` checks the price first and stops when it is high, so you can run it again in a cheap hour.
 
-**The limits**
-
-- One cell at a time. A lock is yours for 48 hours, then the cell is free again.
-- At most five of your cells wait for review at once.
-- At most 20 uploads a day as a new builder.
-- A person reviews every cell. It can be rejected, or taken down later.
+**The limits** are under [Before you draw](#before-you-draw).
 
 **What you agree to**, in ten lines in [TERMS.md](TERMS.md):
 
@@ -98,7 +128,7 @@ A cell does not have to lie in a city someone has opened. A cell may lie anywher
 rutor claim --at 56.0465,12.6945
 ```
 
-`--at` takes a latitude and a longitude in decimal degrees. The service says which sheet and cell that place belongs to, the command prints it as `place: <sheet> <col>_<row>`, and then claims that cell. A place nobody has drawn near gets a sheet of its own, named like `se-n5602-e1262`. Such a sheet is drawn from Google's 3D tiles, as `stockholm-norr` is, and needs the same three things. After the first cell, `rutor claim <sheet> <col>_<row>` and `rutor claim <sheet> --next` work on it as on any sheet: `--next` takes a free cell beside one that is already taken. A place inside a city that is already drawn belongs to that city's sheet, and its cell there may be taken or not offered. Where Google has no 3D buildings the picture comes out flat, a photo laid on the ground. `rutor render` measures that on such a sheet: when under a tenth of the cell rises above the ground beside it, it says `flat:`, exits 5 and keeps the picture for you to look at. Release the cell then. Open water and fields measure the same, so `rutor render --flat-ok` draws the cell anyway.
+`--at` takes a latitude and a longitude in decimal degrees. The service says which sheet and cell that place belongs to, the command prints it as `place: <sheet> <col>_<row>`, and then claims that cell. A place nobody has drawn near gets a sheet of its own, named like `se-n5602-e1262`. Such a sheet is drawn from Google's 3D tiles, as `stockholm-norr` is, and needs the same three things. After the first cell, `rutor claim <sheet> <col>_<row>` and `rutor claim <sheet> --next` work on it as on any sheet: `--next` takes a free cell beside one that is already taken. A place inside a city that is already drawn belongs to that city's sheet, and its cell there may be taken or not offered. Where Google has no 3D buildings the picture comes out flat, a photo laid on the ground. `rutor render` measures that on such a sheet: when under a tenth of the cell rises above the ground beside it, it says `flat:`, exits 5 and keeps the picture for you to look at. Release the cell then. Open water and fields measure the same. `rutor render --flat-ok` draws the cell anyway, for a person who has looked at the picture and wants it drawn, never in a script.
 
 `rutor redraw --wait-for-cheap` runs the SE3 price check first. While the price is high it exits 6 and you keep your lock; run it again after the time it prints. Without the flag the price check is advice only: `python -m rutor.se3_price`.
 
