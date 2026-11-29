@@ -1,0 +1,15 @@
+{
+  "id": "gamla-stan",
+  "name": "Gamla Stan",
+  "note": "Testyta runt Gamla Stan.",
+  "bbox": {
+    "west": 18.063,
+    "south": 59.322,
+    "east": 18.078,
+    "north": 59.328
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

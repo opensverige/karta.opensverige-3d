@@ -1,0 +1,95 @@
+{
+ "name": "region-0-13",
+ "grid": "malmo-grid-north",
+ "canvasWidth": 73728,
+ "canvasHeight": 67584,
+ "originShot": {
+  "col": -16,
+  "row": 12
+ },
+ "offset": {
+  "x": 0,
+  "y": 39936
+ },
+ "width": 27904,
+ "height": 3328,
+ "metersPerPixel": 0.25,
+ "window": 1024,
+ "step": 768,
+ "waterLevelMeters": 35.0,
+ "waterWindowShare": 0.92,
+ "windows": [
+  {
+   "x": 1536,
+   "y": 0,
+   "water": 0.827
+  },
+  {
+   "x": 2304,
+   "y": 0,
+   "water": 0.214
+  },
+  {
+   "x": 3072,
+   "y": 0,
+   "water": 0.753
+  },
+  {
+   "x": 3840,
+   "y": 0,
+   "water": 0.901
+  },
+  {
+   "x": 1536,
+   "y": 768,
+   "water": 0.85
+  },
+  {
+   "x": 2304,
+   "y": 768,
+   "water": 0.538
+  },
+  {
+   "x": 3072,
+   "y": 768,
+   "water": 0.819
+  },
+  {
+   "x": 3840,
+   "y": 768,
+   "water": 0.754
+  },
+  {
+   "x": 2304,
+   "y": 1536,
+   "water": 0.753
+  },
+  {
+   "x": 3072,
+   "y": 1536,
+   "water": 0.184
+  },
+  {
+   "x": 3840,
+   "y": 1536,
+   "water": 0.509
+  },
+  {
+   "x": 2304,
+   "y": 2304,
+   "water": 0.624
+  },
+  {
+   "x": 3072,
+   "y": 2304,
+   "water": 0.048
+  },
+  {
+   "x": 3840,
+   "y": 2304,
+   "water": 0.05
+  }
+ ],
+ "waterWindows": [],
+ "groundNoise": true
+}

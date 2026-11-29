@@ -16,6 +16,10 @@ python -m pip install -e "cli[render]"
 
 To try `rutor render` against a real service, run one on your machine with `service/scripts/local.sh`. It needs no GitHub app and no real token.
 
+## The pipeline that drew the first maps
+
+The first pixel maps of Stockholm, Solna, Sundbyberg and Nacka were drawn by a pipeline on one PC: 16 023 windows, at about 0.0015 dollars each. That pipeline is now open in [pipeline/](pipeline/). It covers every step from a municipal border to a finished map, together with the research that made the redraw faster and kept the water from turning into land. It is published as it was used, not as a supported tool. To draw a cell for the live map, use `rutor` below.
+
 ## What you need
 
 Read this before you start. It is what building a cell asks of you and your machine.

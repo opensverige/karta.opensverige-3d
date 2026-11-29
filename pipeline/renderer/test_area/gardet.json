@@ -1,0 +1,15 @@
+{
+  "id": "gardet",
+  "name": "Gärdet",
+  "note": "Testyta öster om Östermalm och norr om Djurgården, från Narvavägen mot södra Gärdet.",
+  "bbox": {
+    "west": 18.085,
+    "south": 59.329,
+    "east": 18.100,
+    "north": 59.335
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

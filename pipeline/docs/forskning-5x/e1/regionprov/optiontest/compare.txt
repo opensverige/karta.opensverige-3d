@@ -1,0 +1,21 @@
+window 84224,36352 (shift 16,32) run_block.py: as it was / as it is, option off: the same array
+window 84224,36352 (shift 16,32) run_block.py --ground-noise / ground_draw.py of the earlier test: the same array
+window 84224,36352 (shift 16,32) run_block.py SIMCITY_GROUND_NOISE=1 / --ground-noise: the same array
+window 84224,36352 (shift 16,32) run_block.py option on / option off: DIFFERENT, mean 30.988 of 255, largest 255
+window 84224,36352 (shift 16,32) run_fix.py: as it was / as it is, option off: the same array
+window 84224,36352 (shift 16,32) run_fix.py as it was / run_block.py as it was: the same array
+window 84224,36352 (shift 16,32) run_fix.py --ground-noise / run_block.py --ground-noise: the same array
+window 84992,37888 (shift 0,0) run_block.py: as it was / as it is, option off: the same array
+window 84992,37888 (shift 0,0) run_block.py --ground-noise / ground_draw.py of the earlier test: the same array
+window 84992,37888 (shift 0,0) run_block.py SIMCITY_GROUND_NOISE=1 / --ground-noise: the same array
+window 84992,37888 (shift 0,0) run_block.py option on / option off: the same array
+window 84992,37888 (shift 0,0) run_fix.py: as it was / as it is, option off: the same array
+window 84992,37888 (shift 0,0) run_fix.py as it was / run_block.py as it was: the same array
+window 84992,37888 (shift 0,0) run_fix.py --ground-noise / run_block.py --ground-noise: the same array
+block-before | window 1024 lora 1.0 cfg 1.0 steps 8 seed 5074 noise 0 kv cache on decode in one piece | window 1/2 x=0 y=0 25s | window 2/2 x=768 y=1536 48s | done 2 windows in 48s
+block-off | window 1024 lora 1.0 cfg 1.0 steps 8 seed 5074 noise 0 kv cache on decode in one piece | window 1/2 x=0 y=0 24s | window 2/2 x=768 y=1536 47s | done 2 windows in 47s
+block-on | window 1024 lora 1.0 cfg 1.0 steps 8 seed 5074 noise 0 kv cache on decode in one piece | start noise fixed to the ground: the seed's noise as a pattern of 1024 px over the map, block offset 84224,36352 | window 1/2 x=0 y=0 24s | window 2/2 x=768 y=1536 48s | done 2 windows in 48s
+block-env | window 1024 lora 1.0 cfg 1.0 steps 8 seed 5074 noise 0 kv cache on decode in one piece | start noise fixed to the ground: the seed's noise as a pattern of 1024 px over the map, block offset 84224,36352 | window 1/2 x=0 y=0 25s | window 2/2 x=768 y=1536 48s | done 2 windows in 48s
+fix-before | fix fix-before: 2 windows, 2 left to draw | lora 1.0 cfg 1.0 steps 8 seed 5074 kv cache on, decode in one piece | window 1/2 x=84224 y=36352 24s | window 2/2 x=84992 y=37888 47s | done 2 windows in 47s
+fix-off | fix fix-off: 2 windows, 2 left to draw | lora 1.0 cfg 1.0 steps 8 seed 5074 kv cache on, decode in one piece | window 1/2 x=84224 y=36352 24s | window 2/2 x=84992 y=37888 47s | done 2 windows in 47s
+fix-on | fix fix-on: 2 windows, 2 left to draw | lora 1.0 cfg 1.0 steps 8 seed 5074 kv cache on, decode in one piece | start noise fixed to the ground: the seed's noise as a pattern of 1024 px over the map, windows in canvas pixels | window 1/2 x=84224 y=36352 24s | window 2/2 x=84992 y=37888 47s | done 2 windows in 47s

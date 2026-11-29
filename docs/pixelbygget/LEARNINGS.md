@@ -2,6 +2,15 @@
 
 What we tried, what we measured and what we changed. Newest first. One entry per finding, with the number that decided it. Images, renders and raw logs stay outside the repository; this file keeps the conclusions.
 
+## 2026-11-29
+
+### The pipeline that drew the first maps is open
+The chain that drew Stockholm, Solna, Sundbyberg and Nacka ran only on the test PC, under a closed licence since 14 November. It is now in `pipeline/`, as it was used, with the research behind it.
+- **What went in:** 379 files of code and text, from planning and rendering through the redraw, the blend, the deep-zoom cut and the upload. With them come the 5x research report and its scripts.
+- **What stayed out:** every picture, because the renders and comparisons are made from Google's tiles. The style LoRA stayed out because it was trained on them. So did the copies of other projects' code, the run state and the old contribution kit.
+- **The scan before publishing:** no key was written in the code. Keys come from the environment or a key file, and the one Cesium line is a placeholder. The user name in 454 paths and one rented machine's address were replaced.
+- **Results worth knowing for the grid:** the KV cache took a window from 34.3 to 23.6 s on an RTX 5070. A whole decode instead of a tiled one gives sharper outlines. Water is laid in the blend, not painted before the model, and a shadow needs something tall within 8 m to cast it. Noise fixed to the ground took the seam sharpness from 0.83 to 0.96 at no extra time.
+
 ## 2026-11-28
 
 ### Nothing showed who had accepted which terms

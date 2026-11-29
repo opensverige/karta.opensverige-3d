@@ -1,0 +1,12 @@
+{
+  "name": "simcity-aikarta",
+  "private": true,
+  "version": "0.0.0",
+  "dependencies": {
+    "cesium": "^1.147.0",
+    "openseadragon": "^6.1.1",
+    "puppeteer": "^25.16.0",
+    "sharp": "^0.35.5",
+    "three": "^0.187.0"
+  }
+}

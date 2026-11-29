@@ -1,0 +1,75 @@
+{
+ "windows": 16,
+ "old->control": {
+  "meanDifference": 9.85,
+  "meanDifferenceShiftZero": [
+   8.77
+  ],
+  "edgeEnergyRatio": 1.0144,
+  "edgeEnergyRatioShifted": 1.015,
+  "edgeEnergyRatioRange": [
+   0.9863,
+   1.0576
+  ]
+ },
+ "control->ground": {
+  "meanDifference": 26.34,
+  "meanDifferenceShiftZero": [
+   0.0
+  ],
+  "edgeEnergyRatio": 0.9898,
+  "edgeEnergyRatioShifted": 0.9892,
+  "edgeEnergyRatioRange": [
+   0.8762,
+   1.1013
+  ]
+ },
+ "old->ground": {
+  "meanDifference": 27.6,
+  "meanDifferenceShiftZero": [
+   8.77
+  ],
+  "edgeEnergyRatio": 1.0039,
+  "edgeEnergyRatioShifted": 1.0039,
+  "edgeEnergyRatioRange": [
+   0.8848,
+   1.1244
+  ]
+ },
+ "old": {
+  "pairs": 24,
+  "softnessMid": 0.8333,
+  "softnessMidRange": [
+   0.7744,
+   0.867
+  ],
+  "disagree": 29.57,
+  "disagreeWeighted": 29.33,
+  "edgeEnergy": 33.18,
+  "flat8Middle": 0.3099
+ },
+ "control": {
+  "pairs": 24,
+  "softnessMid": 0.8336,
+  "softnessMidRange": [
+   0.7721,
+   0.8816
+  ],
+  "disagree": 29.56,
+  "disagreeWeighted": 29.32,
+  "edgeEnergy": 33.73,
+  "flat8Middle": 0.3175
+ },
+ "ground": {
+  "pairs": 24,
+  "softnessMid": 0.9377,
+  "softnessMidRange": [
+   0.8866,
+   0.9683
+  ],
+  "disagree": 16.17,
+  "disagreeWeighted": 15.28,
+  "edgeEnergy": 33.38,
+  "flat8Middle": 0.302
+ }
+}

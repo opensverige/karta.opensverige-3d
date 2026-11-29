@@ -1,0 +1,15 @@
+{
+  "id": "observatorielunden",
+  "name": "Observatorielunden",
+  "note": "Testyta öster om Odenplan och norr om Adolf Fredrik, från Sveavägen genom Observatorielunden.",
+  "bbox": {
+    "west": 18.055,
+    "south": 59.341,
+    "east": 18.070,
+    "north": 59.347
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

@@ -1,0 +1,119 @@
+[
+ {
+  "kind": "flagged",
+  "block": "region-2-7",
+  "x": 72192,
+  "y": 22016,
+  "file": "diffusion/blocks/stockholm/region-2-7/windows/w_16896_0.png",
+  "water": 0.908,
+  "invented": 0.157
+ },
+ {
+  "kind": "flagged",
+  "block": "region-1-6",
+  "x": 53760,
+  "y": 19712,
+  "file": "diffusion/blocks/stockholm/region-1-6/windows/w_26112_768.png",
+  "water": 0.876,
+  "invented": 0.058
+ },
+ {
+  "kind": "flagged",
+  "block": "innerstad-band-0",
+  "x": 68352,
+  "y": 2048,
+  "file": "diffusion/blocks/innerstad/band-0/windows/w_13056_0.png",
+  "water": 0.845,
+  "invented": 0.056
+ },
+ {
+  "kind": "flagged",
+  "block": "innerstad-band-0",
+  "x": 72960,
+  "y": 3584,
+  "file": "diffusion/blocks/innerstad/band-0/windows/w_17664_1536.png",
+  "water": 0.867,
+  "invented": 0.056
+ },
+ {
+  "kind": "flagged",
+  "block": "innerstad-band-0",
+  "x": 69888,
+  "y": 2816,
+  "file": "diffusion/blocks/innerstad/band-0/windows/w_14592_768.png",
+  "water": 0.807,
+  "invented": 0.021
+ },
+ {
+  "kind": "flagged",
+  "block": "region-0-11",
+  "x": 16128,
+  "y": 35072,
+  "file": "diffusion/blocks/stockholm/region-0-11/windows/w_16128_768.png",
+  "water": 0.827,
+  "invented": 0.046
+ },
+ {
+  "kind": "flagged",
+  "block": "region-3-1",
+  "x": 86016,
+  "y": 5888,
+  "file": "diffusion/blocks/stockholm/region-3-1/windows/w_3072_2304.png",
+  "water": 0.117,
+  "invented": 0.025
+ },
+ {
+  "kind": "flagged",
+  "block": "region-3-1",
+  "x": 85248,
+  "y": 3584,
+  "file": "diffusion/blocks/stockholm/region-3-1/windows/w_2304_0.png",
+  "water": 0.918,
+  "invented": 0.0
+ },
+ {
+  "kind": "flagged",
+  "block": "region-2-12",
+  "x": 55296,
+  "y": 38144,
+  "file": "diffusion/blocks/stockholm/region-2-12/windows/w_0_768.png",
+  "water": 0.0,
+  "invented": 0.024
+ },
+ {
+  "kind": "control",
+  "block": "region-3-2",
+  "x": 86784,
+  "y": 8960,
+  "file": "diffusion/blocks/stockholm/region-3-2/windows/w_3840_2304.png",
+  "water": 0.364,
+  "invented": 0.0
+ },
+ {
+  "kind": "control",
+  "block": "region-2-0",
+  "x": 59904,
+  "y": 512,
+  "file": "diffusion/blocks/stockholm/region-2-0/windows/w_4608_0.png",
+  "water": 0.327,
+  "invented": 0.0
+ },
+ {
+  "kind": "control",
+  "block": "innerstad-band-2",
+  "x": 82176,
+  "y": 16640,
+  "file": "diffusion/blocks/innerstad/band-2/windows/w_26880_2304.png",
+  "water": 0.253,
+  "invented": 0.0
+ },
+ {
+  "kind": "control",
+  "block": "innerstad-band-2",
+  "x": 76032,
+  "y": 19712,
+  "file": "diffusion/blocks/innerstad/band-2/windows/w_20736_5376.png",
+  "water": 0.364,
+  "invented": 0.0
+ }
+]

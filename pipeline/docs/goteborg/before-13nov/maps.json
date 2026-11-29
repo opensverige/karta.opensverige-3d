@@ -1,0 +1,27 @@
+{
+  "origin": {
+    "lat": 59.335,
+    "lon": 18.055
+  },
+  "metersPerPixel": 0.25,
+  "maps": [
+    {
+      "id": "norr",
+      "label": "Norr upp",
+      "note": "Som en vanlig karta",
+      "dzi": "tiles/stockholm-norr.dzi",
+      "headingDegrees": 0,
+      "xMeters": -17408,
+      "yMeters": 8704
+    },
+    {
+      "id": "nordost",
+      "label": "Nordost",
+      "note": "Sedd mot nordost",
+      "dzi": "tiles/stockholm-kommun.dzi",
+      "headingDegrees": 45,
+      "xMeters": -16896,
+      "yMeters": 10240
+    }
+  ]
+}

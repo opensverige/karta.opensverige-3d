@@ -1,0 +1,15 @@
+{
+  "id": "odenplan",
+  "name": "Odenplan",
+  "note": "Testyta norr om Vasastan, från Odengatan genom Odenplan.",
+  "bbox": {
+    "west": 18.040,
+    "south": 59.341,
+    "east": 18.055,
+    "north": 59.347
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

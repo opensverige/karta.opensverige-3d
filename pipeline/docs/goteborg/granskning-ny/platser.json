@@ -1,0 +1,188 @@
+[
+{
+"n": 1,
+"name": "Gustaf Adolfs torg",
+"x": 65485,
+"y": 53067
+},
+{
+"n": 2,
+"name": "Centralstationen",
+"x": 67011,
+"y": 52380
+},
+{
+"n": 3,
+"name": "Götaplatsen",
+"x": 68627,
+"y": 56233
+},
+{
+"n": 4,
+"name": "Liseberg",
+"x": 71905,
+"y": 57052
+},
+{
+"n": 5,
+"name": "Haga",
+"x": 62866,
+"y": 55845
+},
+{
+"n": 6,
+"name": "Majorna",
+"x": 54810,
+"y": 58075
+},
+{
+"n": 7,
+"name": "Lindholmen",
+"x": 57683,
+"y": 53164
+},
+{
+"n": 8,
+"name": "Älvsborgsbron",
+"x": 49955,
+"y": 58235
+},
+{
+"n": 9,
+"name": "Röda sten",
+"x": 49283,
+"y": 58915
+},
+{
+"n": 10,
+"name": "Nya Älvsborg",
+"x": 34887,
+"y": 59909
+},
+{
+"n": 11,
+"name": "Saltholmen",
+"x": 35930,
+"y": 67893
+},
+{
+"n": 12,
+"name": "Styrsö",
+"x": 20940,
+"y": 82260
+},
+{
+"n": 13,
+"name": "Brännö",
+"x": 20650,
+"y": 73695
+},
+{
+"n": 14,
+"name": "Vrångö",
+"x": 21077,
+"y": 95485
+},
+{
+"n": 15,
+"name": "Angered",
+"x": 85167,
+"y": 24785
+},
+{
+"n": 16,
+"name": "Torslanda",
+"x": 17470,
+"y": 47631
+},
+{
+"n": 17,
+"name": "Delsjön",
+"x": 83808,
+"y": 60298
+},
+{
+"n": 18,
+"name": "Slottsskogen",
+"x": 59556,
+"y": 59409
+},
+{
+"n": 19,
+"name": "Västra Frölunda",
+"x": 52378,
+"y": 68876
+},
+{
+"n": 20,
+"name": "Hjuvik",
+"x": 5347,
+"y": 52808
+},
+{
+"n": 21,
+"name": "solblank-skargard",
+"x": 16500,
+"y": 70000
+},
+{
+"n": 22,
+"name": "hav-sydvast",
+"x": 3000,
+"y": 100000
+},
+{
+"n": 23,
+"name": "rad-7-hus",
+"x": 45500,
+"y": 67000
+},
+{
+"n": 24,
+"name": "rad-7-fem-fonster",
+"x": 57300,
+"y": 67300
+},
+{
+"n": 25,
+"name": "torslandaviken",
+"x": 27000,
+"y": 52200
+},
+{
+"n": 26,
+"name": "suddad-flack",
+"x": 76800,
+"y": 37400
+},
+{
+"n": 27,
+"name": "nordost-vinterfoton",
+"x": 115700,
+"y": 15400
+},
+{
+"n": 28,
+"name": "fotograns-nordost",
+"x": 100500,
+"y": 24000
+},
+{
+"n": 29,
+"name": "nordre-alv-vass",
+"x": 49500,
+"y": 11500
+},
+{
+"n": 30,
+"name": "sjoar-nordost",
+"x": 96200,
+"y": 8400
+},
+{
+"n": 31,
+"name": "frihamnen",
+"x": 64500,
+"y": 50400
+}
+]

@@ -1,0 +1,15 @@
+{
+  "id": "sodermalm",
+  "name": "Södermalm",
+  "note": "Testyta från Slussen söderut genom Medborgarplatsen och Mariatorget.",
+  "bbox": {
+    "west": 18.058,
+    "south": 59.314,
+    "east": 18.073,
+    "north": 59.320
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

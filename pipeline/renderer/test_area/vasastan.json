@@ -1,0 +1,15 @@
+{
+  "id": "vasastan",
+  "name": "Vasastan",
+  "note": "Testyta norr om Kungsholmen, från Sankt Eriksplan genom Odenplan.",
+  "bbox": {
+    "west": 18.040,
+    "south": 59.335,
+    "east": 18.055,
+    "north": 59.341
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

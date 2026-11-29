@@ -1,0 +1,15 @@
+{
+  "id": "adolf-fredrik",
+  "name": "Adolf Fredrik",
+  "note": "Testyta norr om Norrmalm och öster om Vasastan, genom Adolf Fredrik mot Observatorielunden.",
+  "bbox": {
+    "west": 18.055,
+    "south": 59.335,
+    "east": 18.070,
+    "north": 59.341
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

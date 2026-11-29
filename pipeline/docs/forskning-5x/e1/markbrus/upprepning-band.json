@@ -1,0 +1,194 @@
+{
+ "hamn": {
+  "map": {
+   "finer than 9 px": {
+    "bandStd": 24.65,
+    "repeatingStd": 13.04,
+    "atOtherPeriods": 7.03,
+    "repeatingPart": 10.98,
+    "tilesFolded": 16
+   },
+   "9 to 65 px": {
+    "bandStd": 31.26,
+    "repeatingStd": 10.78,
+    "atOtherPeriods": 8.23,
+    "repeatingPart": 6.95,
+    "tilesFolded": 16
+   },
+   "65 to 257 px": {
+    "bandStd": 14.83,
+    "repeatingStd": 3.99,
+    "atOtherPeriods": 3.55,
+    "repeatingPart": 1.82,
+    "tilesFolded": 16
+   }
+  },
+  "ground": {
+   "finer than 9 px": {
+    "bandStd": 26.59,
+    "repeatingStd": 15.03,
+    "atOtherPeriods": 10.02,
+    "repeatingPart": 11.2,
+    "tilesFolded": 9
+   },
+   "9 to 65 px": {
+    "bandStd": 33.03,
+    "repeatingStd": 13.62,
+    "atOtherPeriods": 11.56,
+    "repeatingPart": 7.2,
+    "tilesFolded": 9
+   },
+   "65 to 257 px": {
+    "bandStd": 15.52,
+    "repeatingStd": 5.64,
+    "atOtherPeriods": 5.01,
+    "repeatingPart": 2.58,
+    "tilesFolded": 9
+   }
+  }
+ },
+ "brygga": {
+  "map": {
+   "finer than 9 px": {
+    "bandStd": 23.14,
+    "repeatingStd": 10.97,
+    "atOtherPeriods": 5.91,
+    "repeatingPart": 9.24,
+    "tilesFolded": 16
+   },
+   "9 to 65 px": {
+    "bandStd": 29.16,
+    "repeatingStd": 9.6,
+    "atOtherPeriods": 7.25,
+    "repeatingPart": 6.29,
+    "tilesFolded": 16
+   },
+   "65 to 257 px": {
+    "bandStd": 15.99,
+    "repeatingStd": 4.64,
+    "atOtherPeriods": 4.05,
+    "repeatingPart": 2.25,
+    "tilesFolded": 16
+   }
+  },
+  "ground": {
+   "finer than 9 px": {
+    "bandStd": 25.8,
+    "repeatingStd": 13.24,
+    "atOtherPeriods": 8.68,
+    "repeatingPart": 10.0,
+    "tilesFolded": 9
+   },
+   "9 to 65 px": {
+    "bandStd": 30.08,
+    "repeatingStd": 12.06,
+    "atOtherPeriods": 10.09,
+    "repeatingPart": 6.6,
+    "tilesFolded": 9
+   },
+   "65 to 257 px": {
+    "bandStd": 15.98,
+    "repeatingStd": 5.29,
+    "atOtherPeriods": 5.49,
+    "repeatingPart": 0.0,
+    "tilesFolded": 9
+   }
+  }
+ },
+ "skog": {
+  "map": {
+   "finer than 9 px": {
+    "bandStd": 33.3,
+    "repeatingStd": 20.48,
+    "atOtherPeriods": 8.99,
+    "repeatingPart": 18.4,
+    "tilesFolded": 16
+   },
+   "9 to 65 px": {
+    "bandStd": 36.02,
+    "repeatingStd": 14.46,
+    "atOtherPeriods": 8.93,
+    "repeatingPart": 11.37,
+    "tilesFolded": 16
+   },
+   "65 to 257 px": {
+    "bandStd": 10.75,
+    "repeatingStd": 3.43,
+    "atOtherPeriods": 2.66,
+    "repeatingPart": 2.17,
+    "tilesFolded": 16
+   }
+  },
+  "ground": {
+   "finer than 9 px": {
+    "bandStd": 35.17,
+    "repeatingStd": 22.76,
+    "atOtherPeriods": 12.52,
+    "repeatingPart": 19.0,
+    "tilesFolded": 9
+   },
+   "9 to 65 px": {
+    "bandStd": 35.79,
+    "repeatingStd": 16.3,
+    "atOtherPeriods": 11.86,
+    "repeatingPart": 11.19,
+    "tilesFolded": 9
+   },
+   "65 to 257 px": {
+    "bandStd": 11.47,
+    "repeatingStd": 4.59,
+    "atOtherPeriods": 3.83,
+    "repeatingPart": 2.53,
+    "tilesFolded": 9
+   }
+  }
+ },
+ "villor": {
+  "map": {
+   "finer than 9 px": {
+    "bandStd": 31.47,
+    "repeatingStd": 13.98,
+    "atOtherPeriods": 8.2,
+    "repeatingPart": 11.33,
+    "tilesFolded": 16
+   },
+   "9 to 65 px": {
+    "bandStd": 39.48,
+    "repeatingStd": 12.42,
+    "atOtherPeriods": 9.85,
+    "repeatingPart": 7.57,
+    "tilesFolded": 16
+   },
+   "65 to 257 px": {
+    "bandStd": 18.04,
+    "repeatingStd": 4.81,
+    "atOtherPeriods": 4.41,
+    "repeatingPart": 1.93,
+    "tilesFolded": 16
+   }
+  },
+  "ground": {
+   "finer than 9 px": {
+    "bandStd": 32.27,
+    "repeatingStd": 16.3,
+    "atOtherPeriods": 11.15,
+    "repeatingPart": 11.89,
+    "tilesFolded": 9
+   },
+   "9 to 65 px": {
+    "bandStd": 39.67,
+    "repeatingStd": 15.3,
+    "atOtherPeriods": 13.19,
+    "repeatingPart": 7.75,
+    "tilesFolded": 9
+   },
+   "65 to 257 px": {
+    "bandStd": 17.98,
+    "repeatingStd": 6.73,
+    "atOtherPeriods": 5.85,
+    "repeatingPart": 3.33,
+    "tilesFolded": 9
+   }
+  }
+ }
+}

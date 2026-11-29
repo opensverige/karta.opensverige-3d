@@ -1,0 +1,15 @@
+{
+  "id": "tessinparken",
+  "name": "Tessinparken",
+  "note": "Testyta öster om Östermalm, från 18.085 till 18.100 och 59.335 till 59.341.",
+  "bbox": {
+    "west": 18.085,
+    "south": 59.335,
+    "east": 18.100,
+    "north": 59.341
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

@@ -1,0 +1,24 @@
+{
+ "name": "fix-off",
+ "map": "stockholm-norr",
+ "window": 1024,
+ "step": 768,
+ "windows": [
+  {
+   "was": "draw",
+   "file": null,
+   "x": 84224,
+   "y": 36352,
+   "water": 0.0,
+   "now": "draw"
+  },
+  {
+   "was": "draw",
+   "file": null,
+   "x": 84992,
+   "y": 37888,
+   "water": 0.0,
+   "now": "draw"
+  }
+ ]
+}

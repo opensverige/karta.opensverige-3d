@@ -1,0 +1,109 @@
+{
+  "camera": {
+    "projection": "orthographic",
+    "headingDegrees": 45,
+    "pitchDegrees": -45,
+    "screenMetersPerPixel": 0.25,
+    "sizeMeters": { "east": 854, "north": 668.4 }
+  },
+  "done": [
+    { "id": "gamla-stan", "label": "Gamla Stan" },
+    { "id": "sodermalm", "label": "Södermalm" },
+    { "id": "norrmalm", "label": "Norrmalm", "note": "Redrawing on the local RTX 5070. Off the queue." },
+    { "id": "ostermalm", "label": "Östermalm" },
+    { "id": "kungsholmen", "label": "Kungsholmen" },
+    { "id": "djurgarden", "label": "Djurgården" },
+    { "id": "vasastan", "label": "Vasastan" },
+    { "id": "adolf-fredrik", "label": "Adolf Fredrik" },
+    { "id": "humlegarden", "label": "Humlegården" },
+    { "id": "gardet", "label": "Gärdet" },
+    { "id": "odenplan", "label": "Odenplan" },
+    { "id": "pampas", "label": "Pampas", "note": "Clean-render recipe, diffusion/run_plate_clean.py pampas r, 10 Nov 2026. The first plate made without the noise step." }
+  ],
+  "queue": [
+    {
+      "id": "observatorielunden",
+      "label": "Observatorielunden",
+      "place": "local",
+      "kind": "inner",
+      "bbox": { "west": 18.055, "south": 59.341, "east": 18.070, "north": 59.347 }
+    },
+    {
+      "id": "villastaden",
+      "label": "Villastaden",
+      "place": "local",
+      "kind": "inner",
+      "bbox": { "west": 18.070, "south": 59.341, "east": 18.085, "north": 59.347 }
+    },
+    {
+      "id": "tessinparken",
+      "label": "Tessinparken",
+      "place": "local",
+      "kind": "inner",
+      "bbox": { "west": 18.085, "south": 59.335, "east": 18.100, "north": 59.341 }
+    },
+    {
+      "id": "norra-djurgarden",
+      "label": "Norra Djurgården",
+      "place": "local",
+      "kind": "inner",
+      "bbox": { "west": 18.085, "south": 59.341, "east": 18.100, "north": 59.347 }
+    },
+    {
+      "id": "vanadislunden",
+      "label": "Vanadislunden",
+      "place": "vast",
+      "kind": "outer",
+      "bbox": { "west": 18.055, "south": 59.347, "east": 18.070, "north": 59.353 }
+    },
+    {
+      "id": "albano",
+      "label": "Albano",
+      "place": "vast",
+      "kind": "outer",
+      "bbox": { "west": 18.070, "south": 59.347, "east": 18.085, "north": 59.353 }
+    },
+    {
+      "id": "hjorthagen",
+      "label": "Hjorthagen",
+      "place": "vast",
+      "kind": "outer",
+      "bbox": { "west": 18.085, "south": 59.347, "east": 18.100, "north": 59.353 }
+    },
+    {
+      "id": "kristineberg",
+      "label": "Kristineberg",
+      "place": "vast",
+      "kind": "outer",
+      "bbox": { "west": 18.025, "south": 59.329, "east": 18.040, "north": 59.335 }
+    },
+    {
+      "id": "stadshagen",
+      "label": "Stadshagen",
+      "place": "vast",
+      "kind": "outer",
+      "bbox": { "west": 18.025, "south": 59.335, "east": 18.040, "north": 59.341 }
+    },
+    {
+      "id": "karlberg",
+      "label": "Karlberg",
+      "place": "vast",
+      "kind": "outer",
+      "bbox": { "west": 18.025, "south": 59.341, "east": 18.040, "north": 59.347 }
+    },
+    {
+      "id": "kaknas",
+      "label": "Kaknäs",
+      "place": "vast",
+      "kind": "outer",
+      "bbox": { "west": 18.100, "south": 59.329, "east": 18.115, "north": 59.335 }
+    },
+    {
+      "id": "blockhusudden",
+      "label": "Blockhusudden",
+      "place": "vast",
+      "kind": "outer",
+      "bbox": { "west": 18.100, "south": 59.323, "east": 18.115, "north": 59.329 }
+    }
+  ]
+}

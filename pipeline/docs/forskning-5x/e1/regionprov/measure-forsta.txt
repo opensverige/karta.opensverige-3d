@@ -1,0 +1,60 @@
+== forsta: 140 windows, ground {'water': 0.098, 'green': 0.25, 'rest': 0.652}
+  softnessMidLand        all    n  213  map 0.8392  ground 0.9598  (lowest 0.756 / 0.8866)
+  softnessMidLand        green  n    4  map 0.8094  ground 0.9517  (lowest 0.7861 / 0.9325)
+  softnessMidLand        built  n  120  map 0.8403  ground 0.9538  (lowest 0.756 / 0.8866)
+  softnessMidLand        mixed  n   89  map 0.8392  ground 0.9682  (lowest 0.8126 / 0.9053)
+  disagreeWeightedLand   all    n  213  map 27.8738  ground 12.6996  (lowest 15.6517 / 5.8819)
+  disagreeWeightedLand   green  n    4  map 20.6832  ground 11.7197  (lowest 18.2805 / 8.3575)
+  disagreeWeightedLand   built  n  120  map 27.9264  ground 13.4596  (lowest 15.6517 / 5.8819)
+  disagreeWeightedLand   mixed  n   89  map 28.1261  ground 11.7189  (lowest 21.59 / 6.4872)
+  zoneTwo                all    n  229  map 0.8412  ground 0.9609  (lowest 0.757 / 0.887)
+  zoneTwo                green  n    7  map 0.8484  ground 0.9616  (lowest 0.7866 / 0.9336)
+  zoneTwo                built  n  125  map 0.8412  ground 0.9552  (lowest 0.757 / 0.887)
+  zoneTwo                mixed  n   97  map 0.8407  ground 0.9682  (lowest 0.8129 / 0.906)
+  zoneFour               all    n   94  map 0.7221  ground 0.9336  (lowest 0.6129 / 0.6891)
+  zoneFour               green  n    9  map 0.6995  ground 0.9547  (lowest 0.6536 / 0.8937)
+  zoneFour               built  n   51  map 0.7347  ground 0.9239  (lowest 0.6239 / 0.6891)
+  zoneFour               mixed  n   34  map 0.7093  ground 0.9427  (lowest 0.6129 / 0.8566)
+  pairsOnLand                    map 213  ground 213
+  softnessMidRange               map [0.756, 0.8858]  ground [0.8866, 0.9893]
+  disagreeLand                   map 28.28  ground 13.61
+  edgeEnergyBlendInnerLand       map 29.017  ground 30.019
+  flat8BlendInner                map 0.2504  ground 0.2614
+  fillShare                      map 0.1009  ground 0.10109
+  inventedOver2pct               map 0  ground 0
+  lostOver2pct                   map 2  ground 1
+  inventedOver2pctAfterFill      map 0  ground 0
+  lostOver2pctAfterFill          map 3  ground 3
+  windowsAsDrawn edgeCorr     map {'median': 0.7017, 'mean': 0.7064, 'max': 0.86}  ground {'median': 0.7181, 'mean': 0.7153, 'max': 0.8511}
+  windowsAsDrawn flat8Middle  map {'median': 0.1661, 'mean': 0.2302, 'max': 0.9936}  ground {'median': 0.1736, 'mean': 0.2392, 'max': 0.9916}
+  windowsAsDrawn invented     map {'median': 0.0, 'mean': 0.0001, 'max': 0.0049}  ground {'median': 0.0, 'mean': 0.0001, 'max': 0.0059}
+  windowsAsDrawn lost         map {'median': 0.0, 'mean': 0.0014, 'max': 0.0303}  ground {'median': 0.0, 'mean': 0.0011, 'max': 0.0283}
+  footprintsAfte edgeCorr     map {'median': 0.7303, 'mean': 0.7321, 'max': 0.8505}  ground {'median': 0.7172, 'mean': 0.718, 'max': 0.8412}
+  footprintsAfte flat8Middle  map {'median': 0.1661, 'mean': 0.2315, 'max': 1.0}  ground {'median': 0.1736, 'mean': 0.2406, 'max': 1.0}
+  footprintsAfte invented     map {'median': 0.0, 'mean': 0.0001, 'max': 0.0039}  ground {'median': 0.0, 'mean': 0.0001, 'max': 0.002}
+  footprintsAfte lost         map {'median': 0.0, 'mean': 0.0016, 'max': 0.0273}  ground {'median': 0.0, 'mean': 0.0016, 'max': 0.0273}
+  repetition water  map {'1024': 0.0304, '768': 0.0391, 'other': 0.0344, 'sharePx': 0.098}  ground {'1024': 0.0396, '768': 0.041, 'other': 0.0383, 'sharePx': 0.098}
+  repetition green  map {'1024': 0.0358, '768': 0.2618, 'other': 0.0395, 'sharePx': 0.25}  ground {'1024': 0.248, '768': 0.0161, 'other': 0.0165, 'sharePx': 0.25}
+  repetition rest   map {'1024': 0.0114, '768': 0.0732, 'other': 0.0124, 'sharePx': 0.652}  ground {'1024': 0.0644, '768': 0.0044, 'other': 0.0044, 'sharePx': 0.652}
+  blend edge energy, ground over map: 1.0345
+  shift 0,0 windows: [{'x': 55296, 'y': 53248, 'meanDifference': 10.74}, {'x': 58368, 'y': 53248, 'meanDifference': 8.73}, {'x': 64512, 'y': 53248, 'meanDifference': 10.11}, {'x': 67584, 'y': 53248, 'meanDifference': 10.26}, {'x': 70656, 'y': 53248, 'meanDifference': 8.88}, {'x': 73728, 'y': 53248, 'meanDifference': 8.77}, {'x': 76800, 'y': 53248, 'meanDifference': 10.06}, {'x': 79872, 'y': 53248, 'meanDifference': 8.09}] others differ by 27.15
+  edge energy over the map's: {'windows': 130, 'mean': 0.9824, 'std': 0.0704, 'lowest': 0.6657, 'highest': 1.2218, 'shiftMeansRange': [0.91, 1.0384], 'spreadOfShiftMeans': 0.0305, 'spreadExpectedWithNoEffect': 0.0229}
+  fill: {"fillShareMap": 0.1009, "fillShareGround": 0.10109, "changedShareOfInner": 0.000675, "changedOutsideDoubt": 0, "all": {"pxInDoubt": 421653, "pxFillComes": 32629, "pxFillGoes": 19433, "squareMetresChanged": 3253.9, "changedShareOfDoubt": 0.1235, "voteUndecidedMap": 0.1324, "voteUndecidedGround": 0.1347}, "builtShore": {"pxInDoubt": 173007, "pxFillComes": 13742, "pxFillGoes": 10029, "squareMetresChanged": 1485.7, "changedShareOfDoubt": 0.1374, "voteUndecidedMap": 0.1464, "voteUndecidedGround": 0.138}, "greenShore": {"pxInDoubt": 248646, "pxFillComes": 18887, "pxFillGoes": 9404, "squareMetresChanged": 1768.2, "changedShareOfDoubt": 0.1138, "voteUndecidedMap": 0.1227, "voteUndecidedGround": 0.1323}}
+  candidates, new worse: 9 map worse: 8
+     new worse? 62976 51712 w_7680_0.png edge correlation 0.77 -> 0.59
+     new worse? 67584 51712 w_12288_0.png edge correlation 0.68 -> 0.58
+     new worse? 78336 51712 w_23040_0.png lost 0.000 -> 0.013; edge energy 0.82 of the map's
+     new worse? 79104 51712 w_23808_0.png lost 0.000 -> 0.015; edge energy 0.67 of the map's
+     new worse? 66048 52480 w_10752_768.png edge correlation 0.69 -> 0.54
+     new worse? 76800 52480 w_21504_768.png edge correlation 0.78 -> 0.64
+     new worse? 59136 53248 w_3840_1536.png edge energy 0.84 of the map's
+     new worse? 62208 53248 w_6912_1536.png edge energy 0.83 of the map's
+     new worse? 81408 53248 w_26112_1536.png edge correlation 0.75 -> 0.64
+     map worse? 59136 51712 w_3840_0.png edge energy 1.22 of the map's
+     map worse? 79872 51712 w_24576_0.png edge correlation 0.54 -> 0.66
+     map worse? 81408 51712 w_26112_0.png lost 0.012 -> 0.001; edge correlation 0.63 -> 0.73
+     map worse? 78336 52480 w_23040_768.png edge correlation 0.62 -> 0.75
+     map worse? 71424 53248 w_16128_1536.png edge correlation 0.61 -> 0.74
+     map worse? 72960 54016 w_17664_2304.png lost 0.030 -> 0.001
+     map worse? 73728 54016 w_18432_2304.png lost 0.015 -> 0.001
+     map worse? 75264 54016 w_19968_2304.png lost 0.018 -> 0.000

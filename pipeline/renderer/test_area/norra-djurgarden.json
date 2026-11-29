@@ -1,0 +1,15 @@
+{
+  "id": "norra-djurgarden",
+  "name": "Norra Djurgården",
+  "note": "Testyta norr om Tessinparken, från 18.085 till 18.100 och 59.341 till 59.347.",
+  "bbox": {
+    "west": 18.085,
+    "south": 59.341,
+    "east": 18.100,
+    "north": 59.347
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

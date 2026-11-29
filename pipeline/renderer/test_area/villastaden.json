@@ -1,0 +1,15 @@
+{
+  "id": "villastaden",
+  "name": "Villastaden",
+  "note": "Testyta öster om Observatorielunden, från 18.070 till 18.085.",
+  "bbox": {
+    "west": 18.070,
+    "south": 59.341,
+    "east": 18.085,
+    "north": 59.347
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

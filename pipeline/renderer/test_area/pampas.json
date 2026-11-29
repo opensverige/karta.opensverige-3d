@@ -1,0 +1,15 @@
+{
+  "id": "pampas",
+  "name": "Pampas",
+  "note": "Yttre ruta norr om Odenplan.",
+  "bbox": {
+    "west": 18.040,
+    "south": 59.347,
+    "east": 18.055,
+    "north": 59.353
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

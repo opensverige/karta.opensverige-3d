@@ -1,0 +1,29 @@
+{
+ "name": "block-before",
+ "grid": "stockholm-grid-north",
+ "originShot": {
+  "col": -34,
+  "row": 16
+ },
+ "offset": {
+  "x": 84224,
+  "y": 36352
+ },
+ "width": 1792,
+ "height": 2560,
+ "window": 1024,
+ "step": 768,
+ "windows": [
+  {
+   "x": 0,
+   "y": 0,
+   "water": 0.0
+  },
+  {
+   "x": 768,
+   "y": 1536,
+   "water": 0.0
+  }
+ ],
+ "waterWindows": []
+}

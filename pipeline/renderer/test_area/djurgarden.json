@@ -1,0 +1,15 @@
+{
+  "id": "djurgarden",
+  "name": "Djurgården",
+  "note": "Testyta öster om Östermalm, från Djurgårdsbron genom Skansen.",
+  "bbox": {
+    "west": 18.085,
+    "south": 59.323,
+    "east": 18.100,
+    "north": 59.329
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

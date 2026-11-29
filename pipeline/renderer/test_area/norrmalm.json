@@ -1,0 +1,15 @@
+{
+  "id": "norrmalm",
+  "name": "Norrmalm",
+  "note": "Testyta från Tegelbacken norrut genom Hötorget.",
+  "bbox": {
+    "west": 18.055,
+    "south": 59.329,
+    "east": 18.070,
+    "north": 59.335
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

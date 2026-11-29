@@ -1,0 +1,15 @@
+{
+  "id": "ostermalm",
+  "name": "Östermalm",
+  "note": "Testyta öster om Norrmalm, från Stureplan mot Humlegården.",
+  "bbox": {
+    "west": 18.070,
+    "south": 59.329,
+    "east": 18.085,
+    "north": 59.335
+  },
+  "screenMetersPerPixel": 0.25,
+  "headingDegrees": 45,
+  "pitchDegrees": -45,
+  "projection": "orthographic"
+}

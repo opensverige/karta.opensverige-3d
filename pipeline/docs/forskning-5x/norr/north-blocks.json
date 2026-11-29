@@ -1,0 +1,50 @@
+[
+ {
+  "name": "prov-norr",
+  "dir": "C:\\Users\\<user>\\Documents\\SimCIty-AIkarta\\diffusion\\blocks\\prov-norr",
+  "grid": "stockholm-grid-north",
+  "offset": {
+   "x": 69632,
+   "y": 34816
+  },
+  "windows": [
+   {
+    "x": 2304,
+    "y": 1536
+   },
+   {
+    "x": 2304,
+    "y": 2304
+   },
+   {
+    "x": 2304,
+    "y": 3072
+   },
+   {
+    "x": 3072,
+    "y": 1536
+   },
+   {
+    "x": 3072,
+    "y": 2304
+   },
+   {
+    "x": 3072,
+    "y": 3072
+   },
+   {
+    "x": 3840,
+    "y": 1536
+   },
+   {
+    "x": 3840,
+    "y": 2304
+   },
+   {
+    "x": 3840,
+    "y": 3072
+   }
+  ],
+  "waterWindows": []
+ }
+]
