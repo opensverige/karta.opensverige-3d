@@ -102,6 +102,36 @@ class CheckTests(unittest.TestCase):
         blue = np.clip(np.full((1536, 1536, 3), (20, 90, 140)) + rng.integers(-30, 31, (1536, 1536, 3)), 0, 255)
         self.assertEqual(problems(source, Image.fromarray(blue.astype(np.uint8))), [])
 
+    def _bay(self) -> tuple["object", "object"]:
+        """A source that is a calm blue bay with textured land along the left, and a clean redraw."""
+        import numpy as np
+        from PIL import Image
+
+        rng = np.random.default_rng(7)
+        source = np.clip(np.full((1536, 1536, 3), (40, 50, 75)) + rng.integers(-2, 3, (1536, 1536, 3)), 0, 255)
+        source[:, :400] = rng.integers(40, 160, (1536, 400, 3))
+        redrawn = np.clip(np.full((1536, 1536, 3), (15, 55, 140)) + rng.integers(-30, 31, (1536, 1536, 3)), 0, 255)
+        redrawn[:, :400] = rng.integers(60, 200, (1536, 400, 3))
+        return Image.fromarray(source.astype(np.uint8)), redrawn.astype(np.uint8)
+
+    def test_open_water_kept_as_water_passes(self) -> None:
+        from PIL import Image
+
+        from rutor.check import problems
+
+        source, redrawn = self._bay()
+        self.assertNotIn("land in the water", " ".join(problems(source, Image.fromarray(redrawn))))
+
+    def test_an_island_invented_in_open_water_fails(self) -> None:
+        from PIL import Image
+
+        from rutor.check import problems
+
+        source, redrawn = self._bay()
+        redrawn[900:1200, 700:1000] = (60, 140, 50)
+        found = " ".join(problems(source, Image.fromarray(redrawn)))
+        self.assertIn("land in the water", found)
+
     def test_posterised_redraw_fails(self) -> None:
         found = " ".join(self.problems(self.good.quantize(16).convert("RGB")))
         self.assertIn("colours", found)
