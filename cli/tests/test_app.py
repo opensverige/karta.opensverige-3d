@@ -334,6 +334,8 @@ class ChecksTests(_OwnHome):
             return Mock(return_value=(status, code))
 
         self.assertEqual(app.cesium("a.b.c", ask=at(200)), {"set": True, "ok": True, "problem": ""})
+        # A yes is remembered for a day (test_quota); each answer below is a fresh question.
+        google.quota.forget_yes()
         self.assertEqual(
             app.cesium("a.b.c", ask=at(401, "INVALID_TOKEN")),
             {"set": True, "ok": False, "problem": "refused"},
@@ -371,6 +373,7 @@ class ChecksTests(_OwnHome):
         # The pasted token is the one judged, also beside a variable: it is the one handed on.
         os.environ["CESIUM_ION_TOKEN"] = "x.y.z"
         asked.clear()
+        google.quota.forget_yes()
         app.cesium(ask=ask)
         self.assertEqual(asked, ["a.b.c"])
         config.cesium_token_path().unlink()
@@ -394,6 +397,7 @@ class ChecksTests(_OwnHome):
             self.assertNotIn(secret, json.dumps(result))
 
         shows(secret, Mock(return_value=(200, "")), "")
+        google.quota.forget_yes()
         shows(secret, Mock(return_value=(401, "INVALID_TOKEN")), "refused")
         shows(f"{secret}.{secret}", Mock(return_value=(401, "INVALID_TOKEN")), "twice")
         shows(secret, Mock(return_value=(404, "")), "no_access")

@@ -1,17 +1,31 @@
-/* One cell from Google Photorealistic 3D Tiles. render.mjs calls window.renderCell with the
-   camera from rutor (rutor/renderer/google.py) and the contributor's Cesium ion token. */
+/* Cells from Google Photorealistic 3D Tiles. render.mjs sets the page up once, loads the tileset
+   once, and then hands it one camera after another (rutor/renderer/google.py makes them).
+
+   Cesium ion meters one request: GET /v1/assets/<id>/endpoint, made when the tileset is loaded.
+   Google answers the root tileset that follows with a session for its tiles that lasts at least
+   three hours. So the page keeps one Viewer and one tileset for as long as render.mjs keeps it,
+   and a new cell only moves the camera. */
 (function () {
   "use strict";
 
   const TILE_WAIT_MS = 240000;
+
+  let viewer = null;
+  let tileset = null;
+  let tilesetAsset = null;
+  // Tiles that failed since the current job began. Cesium does not ask for a failed tile again,
+  // and the frame would come out with a hole where it belonged.
+  let failedTiles = [];
+  let contextLost = false;
 
   function cartesian(v) {
     return new Cesium.Cartesian3(v[0], v[1], v[2]);
   }
 
   /* The live map's camera: position and axes in the earth-centred frame, from
-     rutor/renderer/google.py. Only the position changes from cell to cell. */
-  function applyCamera(viewer, view) {
+     rutor/renderer/google.py. Only the position changes from cell to cell. Set directly: a
+     flight would ask for tiles all along its way. */
+  function applyCamera(view) {
     viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
     viewer.camera.position = cartesian(view.position);
     viewer.camera.direction = cartesian(view.direction);
@@ -30,8 +44,8 @@
   /* Cesium's tile selection assumes a perspective camera. With an orthographic one every tile
      is the same distance in screen terms, so the error is the geometric error over the pixel
      size. Without this the tiles stay coarse. */
-  function useOrthographicScreenSpaceError(tileset) {
-    const root = tileset && tileset.root;
+  function useOrthographicScreenSpaceError(tiles) {
+    const root = tiles && tiles.root;
     if (!root) return;
     const proto = Object.getPrototypeOf(root);
     if (!proto || proto.__pixelbyggetOrtho || typeof proto.getScreenSpaceError !== "function") return;
@@ -59,11 +73,19 @@
     });
   }
 
-  async function waitForTiles(viewer, tileset) {
+  /* Ready when the tiles this camera needs are in: the statistics and tilesLoaded are worked out
+     anew in every frame, for the camera of that frame, so nothing from the last cell counts. */
+  async function waitForTiles() {
     const started = performance.now();
     let settledFrames = 0;
     while (performance.now() - started < TILE_WAIT_MS) {
       viewer.scene.render();
+      if (contextLost) throw new Error("webgl context lost");
+      if (failedTiles.length) {
+        const error = new Error("tiles failed to load: " + failedTiles.slice(-3).join("; "));
+        error.tileFailure = true;
+        throw error;
+      }
       const stats = tileset.statistics || {};
       const ready = stats.numberOfTilesWithContentReady || 0;
       const pending = stats.numberOfPendingRequests || 0;
@@ -86,7 +108,7 @@
      nothing can be read: the caller then leaves the question open. */
   const HEIGHT_GRID = 24;
 
-  function surfaceHeights(viewer) {
+  function surfaceHeights() {
     const scene = viewer.scene;
     const canvas = viewer.canvas;
     if (!scene.pickPositionSupported) return null;
@@ -110,13 +132,15 @@
     return heights;
   }
 
-  window.renderCell = async function renderCell(config) {
+  /* The Viewer, once per page. No imagery, no terrain from ion, no globe, no sky: the cell is
+     the tileset alone, so nothing here asks Cesium ion for anything. */
+  window.setupViewer = function setupViewer() {
     const probe = document.createElement("canvas");
     if (!probe.getContext("webgl2")) {
       throw new Error("headless Chrome has no WebGL2");
     }
-    const view = config.view;
-    const viewer = new Cesium.Viewer("cesiumContainer", {
+    if (viewer) return { cesium: Cesium.VERSION };
+    viewer = new Cesium.Viewer("cesiumContainer", {
       animation: false,
       timeline: false,
       baseLayerPicker: false,
@@ -131,6 +155,8 @@
       skyBox: false,
       skyAtmosphere: false,
       terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+      // Frames are drawn when a job asks for them, and not in between.
+      useDefaultRenderLoop: false,
       requestRenderMode: false,
       msaaSamples: 1,
       creditContainer: document.createElement("div"),
@@ -147,34 +173,75 @@
     scene.postProcessStages.fxaa.enabled = false;
     if ("highDynamicRange" in scene) scene.highDynamicRange = false;
     scene.screenSpaceCameraController.enableInputs = false;
+    viewer.canvas.addEventListener("webglcontextlost", function () {
+      contextLost = true;
+    });
     viewer.resize();
+    return { cesium: Cesium.VERSION };
+  };
 
+  /* The tileset, from Cesium ion: the one metered request. Called once per page, and again only
+     when render.mjs decides the session is old or a tile was refused. */
+  window.loadTileset = async function loadTileset(config) {
+    if (tileset) {
+      viewer.scene.primitives.remove(tileset);
+      tileset = null;
+    }
     Cesium.Ion.defaultAccessToken = config.token;
-    const tileset = await Cesium.Cesium3DTileset.fromIonAssetId(view.ion_asset, { maximumScreenSpaceError: 1 });
-    tileset.dynamicScreenSpaceError = false;
-    if ("foveatedScreenSpaceError" in tileset) tileset.foveatedScreenSpaceError = false;
-    useOrthographicScreenSpaceError(tileset);
-    scene.primitives.add(tileset);
+    if (config.ionServer) Cesium.Ion.defaultServer = config.ionServer;
+    let loaded;
+    try {
+      loaded = await Cesium.Cesium3DTileset.fromIonAssetId(config.asset, { maximumScreenSpaceError: 1 });
+    } catch (error) {
+      // Cesium throws a RequestErrorEvent, not an Error: say the status in words that reach Node.
+      const status = error && error.statusCode;
+      throw new Error(status ? "the Cesium ion endpoint answered " + status : "the tileset did not load: " + String(error));
+    }
+    loaded.dynamicScreenSpaceError = false;
+    if ("foveatedScreenSpaceError" in loaded) loaded.foveatedScreenSpaceError = false;
+    loaded.tileFailed.addEventListener(function (failure) {
+      failedTiles.push(String((failure && failure.message) || "a tile failed"));
+    });
+    useOrthographicScreenSpaceError(loaded);
+    viewer.scene.primitives.add(loaded);
+    tileset = loaded;
+    tilesetAsset = config.asset;
+    return { asset: tilesetAsset };
+  };
+
+  /* One cell. Everything a job sets is set again by the next one: the camera and the light. */
+  window.renderView = async function renderView(view) {
+    if (!viewer || !tileset) throw new Error("the page is not set up");
+    failedTiles = [];
+    const scene = viewer.scene;
     scene.light = new Cesium.DirectionalLight({
       direction: cartesian(view.light.direction),
       intensity: view.light.intensity,
     });
-
-    applyCamera(viewer, view);
-    const tiles = await waitForTiles(viewer, tileset);
-    applyCamera(viewer, view);
+    applyCamera(view);
+    const tiles = await waitForTiles();
+    applyCamera(view);
     for (let frame = 0; frame < 3; frame += 1) scene.render();
-
+    if (contextLost) throw new Error("webgl context lost");
     return {
       png: viewer.canvas.toDataURL("image/png"),
       width: viewer.canvas.width,
       height: viewer.canvas.height,
       tiles: tiles,
-      heights: surfaceHeights(viewer),
+      heights: surfaceHeights(),
       cesium: Cesium.VERSION,
       heading: Cesium.Math.toDegrees(viewer.camera.heading),
       pitch: Cesium.Math.toDegrees(viewer.camera.pitch),
       orthographic: viewer.camera.frustum instanceof Cesium.OrthographicOffCenterFrustum,
+    };
+  };
+
+  /* What render.mjs watches to decide when the page has grown too big to keep. */
+  window.pageState = function pageState() {
+    return {
+      heap: (performance.memory && performance.memory.usedJSHeapSize) || 0,
+      tilesetBytes: tileset ? tileset.totalMemoryUsageInBytes : 0,
+      contextLost: contextLost,
     };
   };
 })();

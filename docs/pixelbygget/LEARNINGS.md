@@ -2,6 +2,19 @@
 
 What we tried, what we measured and what we changed. Newest first. One entry per finding, with the number that decided it. Images, renders and raw logs stay outside the repository; this file keeps the conclusions.
 
+## 2026-12-01
+
+### The Cesium ion quota went on token checks and one Chrome per cell
+The free plan's 1,000 Google "root tiles" a month were gone in about two days. A read of the renderer, the CLI and the app for every request to Cesium ion, then a count against a stand-in for ion on this machine (`cli/google-render/test/fake-ion.mjs`), with no real token and no quota spent.
+- **What ion counts is `GET /v1/assets/2275207/endpoint`.** For this asset ion answers with Google's own `root.json` address (`externalType: "3DTILES"`, read in `IonResource.js` of CesiumJS 1.147), so the endpoint is the one request ion sees. Cesium's quota page defines a Bing session the same way. Its pages do not say it outright for Google's tiles; the dashboard is the check.
+- **Our own token check made that request too.** `rutor preflight --sheet`, `rutor claim` and the app all asked the endpoint to learn whether a token works. Each yes counted like a render. Counted on main with the same script: ten cells through the CLI asked 10 times besides the renders, through the app 20 times, and the app's page, open and idle, 144 times a day (its ten-minute answer ran out six times an hour). Now a yes is remembered for a day as a salted fingerprint and renewed by each render it lets through: the same script asks 0 times after the first.
+- **Every render started Chrome, a Viewer and a tileset of its own.** 11 images, 11 requests, 12.9 s each. A failure after the tileset loaded was tried again on SwiftShader, which cost a second request and failed the same way. The renderer is now a worker: one Chrome, one page, one Viewer and one tileset for every cell `rutor render <sheet> <cell> <cell> ...` names, the camera moved for each, the tileset loaded again only after 150 minutes (Google: at least three hours per root request), a refused tile or a crash. SwiftShader is chosen before the tileset is loaded, or not at all.
+- **The same 11 images: 1 request, 2.9 s each, 10.5 MB instead of 33.3 MB.** 120 neighbouring cells: 1 request, 2.4 s each, 170 tile fetches in all against about 32 for a single fresh cell, and a JavaScript heap flat at 47 MB from the first cell to the last.
+- **The pictures did not change.** All eight cells came out byte for byte the same as the old renderer's, drawn alone or after others, in another order, and after a crash and a restart. The fake tiles are boxes, not Google's meshes; on Google's tiles it has not been compared.
+- **A refused tile used to leave a hole.** Cesium does not ask for a failed tile again, and `tilesLoaded` still turns true. The page now fails the job on any `tileFailed`, loads the tileset again and draws it once more.
+- **Cesium throws a `RequestErrorEvent`, not an `Error`.** Through Puppeteer it arrived as the message `V8`, so a 401 or 429 from the endpoint could not be told from a timeout, and the next job asked again. The page now says `the Cesium ion endpoint answered 429`.
+- **`rutor quota` keeps a ledger** of the requests, images, failures, restarts and time, and a budget (`--monthly`, `--daily`) that stops a claim or a render with exit 6 before ion is asked. It is this machine's estimate; ion.cesium.com has the account's count.
+- **Not tried:** a real token against Cesium ion and Google, so neither the dashboard's count per run nor Google's session length was seen. Nor whether Google's attribution, which the renderer hides (`creditContainer` off screen), must show on a cell drawn from its tiles.
 ## 2026-11-29
 
 ### The pipeline that drew the first maps is open

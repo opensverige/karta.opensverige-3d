@@ -33,6 +33,7 @@ from rutor.frame import ecef as _ecef
 from rutor.frame import mix as _mix
 from rutor.frame import sheet_basis
 from rutor.render import CELL_PX, METRES_PER_PIXEL, WINDOW_PX, _number
+from rutor.renderer import quota
 
 ION_ASSET = 2275207
 # Must match cli/google-render/package.json; a test holds them together.
@@ -60,14 +61,17 @@ RISE_M = 3.0
 RISE_REACH = 2
 FLAT_SHARE = 0.10
 NODE_TIMEOUT = 900
-# Where Cesium ion says whether a token may read the asset. The render asks the same address.
+# A run of several cells: the first tileset load and each cell, at most this long.
+NODE_TIMEOUT_PER_CELL = 300
+# Where Cesium ion says whether a token may read the asset. The render asks the same address,
+# and ion counts each yes from it as one of the month's "root tiles": quota.py keeps the count.
 ION_ENDPOINT = f"https://api.cesium.com/v1/assets/{ION_ASSET}/endpoint"
 ION_TIMEOUT = 30
 ION_ANSWER_BYTES = 4096
 # Cesium's own word for a refusal, such as INVALID_TOKEN. Anything else from outside is dropped.
 _ION_CODE = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,39}")
 
-Runner = Callable[[list[str], dict[str, str]], tuple[int, str, str]]
+Runner = Callable[..., tuple[int, str, str]]
 Which = Callable[[str], str | None]
 Asker = Callable[[str], tuple[int, str]]
 
@@ -120,13 +124,13 @@ SANDBOX_HELP = (
 )
 
 
-def _run(argv: list[str], env: dict[str, str]) -> tuple[int, str, str]:
+def _run(argv: list[str], env: dict[str, str], timeout: int = NODE_TIMEOUT) -> tuple[int, str, str]:
     try:
         # Node writes UTF-8 whatever the console's code page is. Read with that code page, a
         # letter it lacks in a path broke the reading and hid the render's own error.
-        done = subprocess.run(argv, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=NODE_TIMEOUT, check=False)
+        done = subprocess.run(argv, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, check=False)
     except subprocess.TimeoutExpired as exc:
-        raise network(f"the Google render took longer than {NODE_TIMEOUT} s") from exc
+        raise network(f"the Google render took longer than {timeout} s") from exc
     except OSError as exc:
         raise environment(f"could not start node: {exc}") from exc
     return done.returncode, done.stdout, done.stderr
@@ -230,10 +234,31 @@ def token_refused(env: Mapping[str, str] | None = None, ask: Asker | None = None
     again = f"The person at this machine sets {TOKEN_ENV} again, with the whole token, once"
     if any(ch.isspace() or not ch.isprintable() for ch in token):
         return f"the token in {TOKEN_ENV} has a space or a line break inside it. {again}"
+    return judged(token, ask)
+
+
+def judged(token: str, ask: Asker | None = None) -> str | None:
+    """Cesium ion's answer about a token that looks whole, or None for a yes.
+
+    Ion counts every yes from the endpoint against the month's quota, the same as a render. A
+    yes is remembered for a day (quota.YES_HOURS) and renewed by every render it lets through,
+    so a builder who checks, claims and renders is asked once, not three times, and the app's
+    page, which looks every few minutes, is not asked at all while the yes stands.
+    """
+    again = f"The person at this machine sets {TOKEN_ENV} again, with the whole token, once"
+    if quota.yes_fresh(token):
+        return None
+    quota.gate()
     status, code = (ask or _ask_ion)(token)
     said = f"{status} {code}".strip()
     if status == 200:
+        quota.record("check", endpoint=1)
+        quota.remember_yes(token)
         return None
+    quota.forget_yes()
+    quota.record("refused", status=status)
+    if status == 429:
+        raise network("Cesium ion says the quota is used up for now (429); nothing was locked. Check the usage at https://ion.cesium.com")
     if status == 401:
         dots = token.count(".")
         shape = "" if dots == 2 else f" It has {dots} dots where a token has two, so it was pasted twice or cut short."
@@ -345,6 +370,77 @@ def _save_rgb(raw: bytes, out: Path) -> None:
     image.save(out)
 
 
+def _token_of(environ: Mapping[str, str]) -> str:
+    return environ.get(TOKEN_ENV, "").strip()
+
+
+def _record_run(counts: object, token: str, code: int) -> None:
+    """Write what node did into the ledger, and keep or end the yes it showed."""
+    numbers = counts if isinstance(counts, dict) else {}
+
+    def number(key: str) -> int:
+        value = numbers.get(key, 0)
+        return int(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
+
+    quota.record(
+        "render",
+        endpoint=number("endpoint"),
+        images=number("images"),
+        failed=number("failed"),
+        restarts=number("restarts"),
+        renewals=number("renewals"),
+        ms=number("renderMs"),
+        uptime_ms=number("uptimeMs"),
+        bytes=number("bytes"),
+        refused=number("endpointRefused"),
+    )
+    if code == 3:
+        quota.forget_yes()
+    elif number("endpoint") > 0:
+        # Cesium ion said yes to this token just now: the next claim need not ask again.
+        quota.remember_yes(token)
+
+
+def _said(reported: dict[str, object]) -> dict[str, str]:
+    """What node reported about one cell, as text; the heights become the share that rises."""
+    said = {str(key): str(value) for key, value in reported.items() if key not in ("heights", "counts", "job", "ok", "ms")}
+    share = rising_share(reported.get("heights"))
+    if share is not None:
+        said["rising"] = f"{share:.3f}"
+    return said
+
+
+def _summary(stdout: str) -> dict[str, object]:
+    try:
+        reported = json.loads(_last_line(stdout))
+    except json.JSONDecodeError:
+        reported = {}
+    return reported if isinstance(reported, dict) else {}
+
+
+def _counts_in(stdout: str) -> dict[str, object] | None:
+    """Node's counts from a run that failed: the {"worker": ...} line it prints last."""
+    for line in reversed(stdout.splitlines()):
+        try:
+            found = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(found, dict) and isinstance(found.get("worker"), dict):
+            return found["worker"]
+    return None
+
+
+def _failure(code: int, stderr: str) -> RutorError:
+    if NO_SANDBOX in stderr:
+        # Puppeteer's error has many lines, and its last is only a link: say what it means.
+        return environment(f"the Google render failed: {SANDBOX_HELP}")
+    message = f"the Google render failed: {_last_line(stderr)}"
+    if code == 6:
+        # The budget for Cesium ion on this machine is used up. Like a high price: try later.
+        return RutorError(6, message)
+    return network(message) if code == 4 else environment(message)
+
+
 def render_google(
     sheet: dict[str, object],
     col: int,
@@ -365,6 +461,7 @@ def render_google(
         raise environment(no_token)
     node = _node(which, run, environ)
     _require_installed(root)
+    left = quota.gate()
     view = google_camera(sheet, col, row)
     out.parent.mkdir(parents=True, exist_ok=True)
     camera_path = out.with_name(out.stem + ".camera.json")
@@ -372,14 +469,16 @@ def render_google(
     camera_path.write_text(json.dumps(view, indent=2) + "\n", encoding="utf-8")
     try:
         code, stdout, stderr = run(
-            [node, str(root / "render.mjs"), "--camera", str(camera_path), "--out", str(raw_path)], environ
+            [node, str(root / "render.mjs"), "--camera", str(camera_path), "--out", str(raw_path), "--max-sessions", str(left)],
+            environ,
         )
+        reported = _summary(stdout)
+        counts = reported.get("counts") if isinstance(reported.get("counts"), dict) else _counts_in(stdout)
+        # Without counts from node (an old renderer, or one that died early) a run that got
+        # past the token is counted as one request: the ledger errs on the side of spending.
+        _record_run(counts if counts is not None else {"endpoint": 0 if code == 3 else 1}, _token_of(environ), code)
         if code != 0:
-            if NO_SANDBOX in stderr:
-                # Puppeteer's error has many lines, and its last is only a link: say what it means.
-                raise environment(f"the Google render failed: {SANDBOX_HELP}")
-            message = f"the Google render failed: {_last_line(stderr)}"
-            raise network(message) if code == 4 else environment(message)
+            raise _failure(code, stderr)
         try:
             raw = raw_path.read_bytes()
         except OSError as exc:
@@ -387,14 +486,84 @@ def render_google(
         _save_rgb(raw, out)
     finally:
         raw_path.unlink(missing_ok=True)
+    return _said(reported)
+
+
+def render_google_many(
+    sheet: dict[str, object],
+    cells: list[tuple[int, int]],
+    outs: list[Path],
+    run: Runner | None = None,
+    env: Mapping[str, str] | None = None,
+    which: Which | None = None,
+    render_dir: Path | None = None,
+    workers: int = 1,
+) -> list[dict[str, str] | RutorError]:
+    """Several cells of one sheet through one renderer: one Chrome, one tileset, and one request
+    to Cesium ion for all of them while the session lasts.
+
+    One answer per cell, in order: what node reported, or the error that cell ended in. Raises
+    when nothing could start at all.
+    """
+    if not cells or len(cells) != len(outs):
+        raise RutorError(1, "name one or more cells")
+    environ = _tool_environ(env)
+    which = which or _which_in(environ)
+    root = render_dir or default_render_dir()
+    no_token = token_missing(environ)
+    if no_token is not None:
+        raise environment(no_token)
+    node = _node(which, run or _run, environ)
+    _require_installed(root)
+    left = quota.gate()
+    timeout = NODE_TIMEOUT + NODE_TIMEOUT_PER_CELL * len(cells)
+    runner: Runner = run or (lambda argv, environ_: _run(argv, environ_, timeout))
+    jobs: list[dict[str, object]] = []
+    for (col, row), out in zip(cells, outs):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        raw_path = out.with_name(out.stem + ".google.png")
+        jobs.append({"id": f"{col}_{row}", "view": google_camera(sheet, col, row), "out": str(raw_path)})
+    jobs_path = outs[0].parent / f".jobs-{os.getpid()}.json"
+    jobs_path.write_text(json.dumps(jobs) + "\n", encoding="utf-8")
     try:
-        reported = json.loads(_last_line(stdout))
-    except json.JSONDecodeError:
-        reported = {}
-    if not isinstance(reported, dict):
-        reported = {}
-    said = {str(key): str(value) for key, value in reported.items() if key != "heights"}
-    share = rising_share(reported.get("heights"))
-    if share is not None:
-        said["rising"] = f"{share:.3f}"
-    return said
+        code, stdout, stderr = runner(
+            [node, str(root / "render.mjs"), "--jobs", str(jobs_path), "--max-sessions", str(left), "--workers", str(workers)],
+            environ,
+        )
+        lines: dict[str, dict[str, object]] = {}
+        for raw_line in stdout.splitlines():
+            try:
+                item = json.loads(raw_line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(item, dict) and isinstance(item.get("job"), str):
+                lines[item["job"]] = item
+        _record_run(_counts_in(stdout) or {}, _token_of(environ), code)
+        if not lines and code != 0:
+            raise _failure(code, stderr)
+        answers: list[dict[str, str] | RutorError] = []
+        for job, out in zip(jobs, outs):
+            item = lines.get(str(job["id"]))
+            raw_path = Path(str(job["out"]))
+            try:
+                if item is None:
+                    answers.append(network("the renderer said nothing about this cell"))
+                elif not item.get("ok"):
+                    error_code = item.get("code")
+                    text = f"the Google render failed: {item.get('error', 'no reason given')}"
+                    answers.append(RutorError(error_code if error_code in (3, 4, 6) else 4, text))  # type: ignore[arg-type]
+                else:
+                    try:
+                        _save_rgb(raw_path.read_bytes(), out)
+                    except OSError:
+                        answers.append(network("the Google render wrote no picture"))
+                        continue
+                    except RutorError as exc:
+                        answers.append(exc)
+                        continue
+                    answers.append(_said(item))
+            finally:
+                raw_path.unlink(missing_ok=True)
+        return answers
+    finally:
+        jobs_path.unlink(missing_ok=True)

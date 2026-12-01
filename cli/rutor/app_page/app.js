@@ -26,6 +26,7 @@ const ORD = {
     twice: "Nyckeln ser dubbel eller avklippt ut. Klistra in den en gång.",
     no_access: "Nyckeln får inte läsa kartbilden. Kontrollera kontot hos Cesium.",
     unreachable: "Cesium svarade inte. Försök igen om en stund.",
+    quota: "Månadens kvot hos Cesium är slut. Försök igen när den räknas om.",
     broken: "Nyckeln har ett mellanslag i sig. Klistra in den igen.",
   },
   inlogg: {

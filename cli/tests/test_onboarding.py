@@ -71,6 +71,10 @@ class OutputReachesAnAgentTests(unittest.TestCase):
 
 
 class GoogleSheetReadinessTests(unittest.TestCase):
+    def setUp(self) -> None:
+        # Every test asks Cesium afresh: a yes from an earlier test is not remembered here.
+        google.quota.forget_yes()
+
     def test_each_thing_a_google_sheet_needs_is_checked_on_its_own(self) -> None:
         self.assertIn("CESIUM_ION_TOKEN is not set", google.token_missing({}) or "")
         self.assertIn("CESIUM_ION_TOKEN is not set", google.token_missing({"CESIUM_ION_TOKEN": "  "}) or "")

@@ -237,13 +237,25 @@ def cesium(candidate: str | None = None, ask: google.Asker | None = None) -> dic
     # So is anything that is not plain ASCII: a token has none, and a header cannot carry it.
     if not token.isascii() or any(character.isspace() or not character.isprintable() for character in token):
         return {"set": True, "ok": False, "problem": "broken"}
+    # Cesium ion counts every yes from its endpoint against the month's quota, and the page
+    # asks about the token every few minutes. A yes is remembered for a day, as for the CLI.
+    if google.quota.yes_fresh(token):
+        return {"set": True, "ok": True, "problem": ""}
+    if google.quota.left() < 1:
+        return {"set": True, "ok": False, "problem": "quota"}
     try:
         # Cesium's own code is not one of the page's words. The token stays here.
         status = (ask or google._ask_ion)(token)[0]
     except RutorError:
         return {"set": True, "ok": False, "problem": "unreachable"}
     if status == 200:
+        google.quota.record("check", endpoint=1)
+        google.quota.remember_yes(token)
         return {"set": True, "ok": True, "problem": ""}
+    google.quota.forget_yes()
+    google.quota.record("refused", status=status)
+    if status == 429:
+        return {"set": True, "ok": False, "problem": "quota"}
     if status == 401:
         # Two dots is a token's shape. Any other count was pasted twice or cut.
         problem = "refused" if token.count(".") == 2 else "twice"

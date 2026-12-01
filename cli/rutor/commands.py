@@ -774,22 +774,104 @@ def _sheet_body(token: str, sheet_id: str) -> dict[str, object]:
 
 def cmd_render(args: argparse.Namespace) -> int:
     token = require_token()
-    col, row = parse_cell(args.cell)
+    cells = [parse_cell(cell) for cell in args.cell]
+    if len(set(cells)) != len(cells):
+        raise bad_input("a cell is named twice")
     sheet = _sheet_body(token, args.sheet)
     if sheet.get("exists") is False:
         # Nobody has claimed on this sheet, so it has no row: the height and the picture's top
         # in this answer are stand-ins, and a cell drawn from them would lie off its place.
+        col, row = cells[0]
         raise refused(f"refused: not_claimed: nothing is claimed on {args.sheet} yet. Run rutor claim {args.sheet} {col}_{row} first.")
-    out = config.work_dir(args.sheet) / f"{col}_{row}.src.png"
+    outs = [config.work_dir(args.sheet) / f"{col}_{row}.src.png" for col, row in cells]
     kind = kind_of(sheet)
     if kind == "google":
         for line in GOOGLE_NOTICE:
             print(f"note: {line}")
-    measured = render_cell(sheet, col, row, out)
-    _write_source_info(args.sheet, kind, out)
-    if kind == "google" and sheet.get("made") == "grid" and not args.flat_ok:
-        _refuse_flat(args.sheet, f"{col}_{row}", measured, out)
-    print(f"rendered: {args.sheet} {col}_{row} {out}")
+    answers: list[dict[str, str] | RutorError]
+    if kind == "google" and len(cells) > 1:
+        # One renderer for all of them: one Chrome, one tileset, one request to Cesium ion.
+        answers = google.render_google_many(sheet, cells, outs)
+    else:
+        answers = []
+        for (col, row), out in zip(cells, outs):
+            try:
+                answers.append(render_cell(sheet, col, row, out))
+            except RutorError as exc:
+                if len(cells) == 1:
+                    raise
+                answers.append(exc)
+    first: RutorError | None = None
+    failed = 0
+    for (col, row), out, answer in zip(cells, outs, answers):
+        cell = f"{col}_{row}"
+        try:
+            if isinstance(answer, RutorError):
+                raise answer
+            _write_source_info(args.sheet, kind, out)
+            if kind == "google" and sheet.get("made") == "grid" and not args.flat_ok:
+                _refuse_flat(args.sheet, cell, answer, out)
+        except RutorError as exc:
+            if len(cells) == 1:
+                raise
+            print(f"failed: {args.sheet} {cell} {exc.message}")
+            failed += 1
+            first = first or exc
+            continue
+        print(f"rendered: {args.sheet} {cell} {out}")
+    if kind == "google":
+        said = google.quota.warning(google.quota.usage())
+        if said:
+            print(f"note: {said}")
+    if first is not None:
+        raise RutorError(first.code, f"{failed} of {len(cells)} cells were not rendered; the first: {first.message}")
+    return 0
+
+
+def cmd_quota(args: argparse.Namespace) -> int:
+    """What this machine has asked of Cesium ion this month, against the budget. Asks nobody."""
+    quota = google.quota
+    if args.monthly is not None or args.daily is not None or args.no_daily:
+        quota.set_budget(monthly=args.monthly, daily=args.daily, clear_daily=args.no_daily)
+    found = quota.usage()
+    if args.json:
+        print(json.dumps(found, sort_keys=True))
+        return 0
+
+    def show(value: object) -> str:
+        if value is None:
+            return "-"
+        if isinstance(value, float):
+            return f"{value:.2f}"
+        return str(value)
+
+    print("note: an estimate from this machine's own count. Cesium ion's usage page at https://ion.cesium.com is the authority")
+    for key in (
+        "month_start",
+        "images_today",
+        "images_month",
+        "requests_today",
+        "requests_month",
+        "checks_month",
+        "refusals_month",
+        "budget_month",
+        "budget_day",
+        "left_month",
+        "images_per_request",
+        "average_ms",
+        "worker_uptime_s",
+        "restarts_month",
+        "renewals_month",
+        "failed_month",
+        "megabytes_month",
+        "requests_per_day",
+        "days_until_used_up",
+        "lasts_the_month",
+    ):
+        print(f"quota: {key} {show(found[key])}")
+    said = quota.warning(found)
+    if said:
+        print(f"warning: {said}")
     return 0
 
 
@@ -1202,15 +1284,26 @@ def register(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     preflight.add_argument("--sheet", help="also check what this sheet's source needs, such as Node and a Cesium ion token")
     preflight.set_defaults(func=cmd_preflight)
 
-    render = sub.add_parser("render", help="render one cell to a source PNG")
+    render = sub.add_parser("render", help="render one or more cells to source PNGs")
     render.add_argument("sheet")
-    render.add_argument("cell")
+    render.add_argument(
+        "cell",
+        nargs="+",
+        help="one or more cells as col_row. Several cells of a Google sheet share one renderer and one Cesium ion request",
+    )
     render.add_argument(
         "--flat-ok",
         action="store_true",
         help="draw a cell of a new place although nothing in it rises above the ground",
     )
     render.set_defaults(func=cmd_render)
+
+    quota = sub.add_parser("quota", help="what this machine has asked of Cesium ion this month, against a budget")
+    quota.add_argument("--monthly", type=int, default=None, help="the month's budget in Cesium ion requests (default 1000)")
+    quota.add_argument("--daily", type=int, default=None, help="a budget for each day as well")
+    quota.add_argument("--no-daily", action="store_true", help="no daily budget")
+    quota.add_argument("--json", action="store_true", help="print the numbers as one JSON line")
+    quota.set_defaults(func=cmd_quota)
 
     redraw = sub.add_parser("redraw", help="redraw a source PNG into pixel art")
     redraw.add_argument("sheet")

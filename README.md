@@ -110,7 +110,7 @@ rutor claim --at 56.0465,12.6945
 
 `rutor render` refuses a sheet nobody has claimed on (`refused: not_claimed`): claim the cell first. A claim answered `refused: update_needed` means this clone is older than the sheet needs: update it and install again.
 
-Exit codes: 0 done, 1 bad input, 2 refused by the service, 3 something missing on this machine, 4 network, or a service that is busy or down (try again in a minute), 5 the redraw failed the quality check, 6 the SE3 price is high (try later).
+Exit codes: 0 done, 1 bad input, 2 refused by the service, 3 something missing on this machine, 4 network, or a service that is busy or down (try again in a minute), 5 the redraw failed the quality check, 6 the SE3 price is high or this machine's Cesium ion budget is used up (try later; the lock is kept).
 
 ## Build from a page
 
@@ -280,6 +280,17 @@ Do not use `--no-sandbox` instead, and do not lift the restriction for the whole
 Google's terms bind your token, not this project's MIT license. Google's Map Tiles policy does not allow deriving new content from its tiles, so read it and decide for yourself. Google can ask for cells drawn from its tiles to be taken down. `rutor render` prints a notice on every Google cell, and the manifest names the source.
 
 The source render (`work/<sheet>/<col>_<row>.src.png`) stays on your machine. `rutor upload` sends only the redrawn PNG.
+
+### The Cesium ion quota
+
+A free Cesium ion account may load Google's tiles 1,000 times a month. What Cesium ion counts is one request, `GET /v1/assets/2275207/endpoint`, made each time a tileset is loaded: Cesium hands back Google's own address and never sees the tiles after it. Google lets one such load fetch tiles for at least three hours.
+
+- `rutor render <sheet> <cell> [<cell> ...]` draws several cells of one sheet in one Chrome, with one Viewer and one tileset: one request for all of them, renewed after two and a half hours, after a crash, or when Google refuses a tile. One cell is one request. Cells near each other are drawn one after the other, and a cell named twice is drawn once.
+- The token check before a claim, in `rutor preflight --sheet` and in the app makes the same request. A yes from it is remembered for a day as a fingerprint, never the token, and a render renews it, so a claim after a render asks nothing.
+- `rutor quota` prints this machine's count for the month: images, requests, images per request, what is left of the budget and how many days that lasts at this pace. It is an estimate; another machine or browser on the same account is not in it, and [ion.cesium.com](https://ion.cesium.com) has the real count. It warns at 50, 75, 90 and 95 %.
+- `rutor quota --monthly 1000 --daily 50` sets the budget. When it is used up, `rutor render` and `rutor claim` on a Google sheet stop with exit 6 before asking Cesium anything, and a 429 from Cesium stops a run of cells after one refused request.
+
+The renderer can be measured without a token or a quota: `npm test` and `npm run bench` in `cli/google-render` run it against a stand-in for Cesium ion on this machine (`test/fake-ion.mjs`).
 
 ## Licence and credit
 

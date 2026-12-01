@@ -2,10 +2,14 @@
   "name": "pixelbygget-google-render",
   "private": true,
   "version": "0.1.0",
-  "description": "Renders one Pixelbygget cell from Google Photorealistic 3D Tiles through Cesium ion. Called by rutor render.",
+  "description": "Renders Pixelbygget cells from Google Photorealistic 3D Tiles through Cesium ion, many cells per session. Called by rutor render.",
   "type": "module",
   "engines": {
     "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/worker.test.mjs",
+    "bench": "node test/bench.mjs"
   },
   "dependencies": {
     "cesium": "1.147.0",
