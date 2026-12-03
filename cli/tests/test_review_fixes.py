@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
-from rutor import api, commands, config, pipeline, redraw_core, se3_price
+from rutor import api, commands, config, pipeline, redraw_core, se3_price, water
 from rutor.__main__ import main
 from rutor.config import write_token
 from rutor.errors import RutorError
@@ -192,6 +192,7 @@ class ServiceCase(unittest.TestCase):
             patch.object(redraw_core, "redraw_image", side_effect=fake_redraw),
             patch.object(commands, "_open_image", lambda path: object()),
             patch.object(commands, "check_problems", return_value=[]),
+            patch.object(water, "lay", lambda source, image: (image, water.Laid(0.0, 0.0, False))),
         ):
             code, out, err = self.run_cmd(["redraw", SHEET, CELL] + list(extra or []))
         return code, out, err, seen

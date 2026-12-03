@@ -2,6 +2,27 @@
 
 What we tried, what we measured and what we changed. Newest first. One entry per finding, with the number that decided it. Images, renders and raw logs stay outside the repository; this file keeps the conclusions.
 
+## 2026-12-03
+
+### rutor redraw lays the open water where the model drew a town on it
+With the check fixed, the towns in Stora Värtan fail, but every such cell then stays a hole: no seed draws it right. `rutor/water.py` brings back the old blend's cure, for one cell at a time.
+- **What it does.** It finds the source's open water: 20 m boxes that are at least 95 % smooth water by colour, grown into connected smooth water of a looser colour, which closes the seams between Google's tiles and reaches between a marina's piers. If the model drew more than 0.1 % of that water, 2 m in from every shore, as something other than water, all of it is painted over. Otherwise the cell is left exactly as drawn.
+- **The colour is the model's own.** It was fitted on the water of the 30 clean cells: per channel, a line in the brightness of the source's water, (8, 58, 116) for Lidingö's dark water and (15, 85, 125) for Stora Värtan, with a faint fixed grain. The brightness is averaged over 42 m, so two cells cut from one sea meet within 2 levels.
+- **Measured over all 219 drawn cells:** water was laid on the 26 that fail the check, every one of them, and on no other; 193 came back as the same picture. After laying, none fail. The most drawn wrong where the check passed was 0.029 %, the least where it failed 0.73 %, and the limit of 0.1 % sits in the gap. It takes about 1 s a cell, on the CPU.
+- **Four new redraws on an RTX 5080, with the cells' own seeds:** 86_1 and 84_4 came out as towns again (65 % and 77 % of the water), failed, and passed with the water laid. The shore cell 88_1 and the marina 80_3 were left as drawn, to the pixel.
+- **Two designs that did not work.** Laying water over all open water, drawn right or not, left blotches between the piers of the marina 80_3, where the model's water and the laid water differ in tone. Painting over only the land the model drew left ghost islands: a ring of the model's shore around each.
+- **Specks in Google's water**, a shade greener than the rest, at first kept the model's own darker water in a disc around them: dark spots in the laid water of 84_4. Open water is now closed over smooth gaps up to 4 m wide. A boat or a pier has an edge, so it stays out. The 219 cells give the same verdicts.
+- **The pipeline is 2026.12-a**, and the manifest says under `water` whether the water was laid. A sheet moved to it takes no cell from an older clone, so no cell reaches it without the step. The ten cells already drawn as towns were drawn before it: they need to be taken down and drawn again.
+
+### The water check did not see grey-green water, and ten invented towns passed
+On stockholm-norr, eight live cells and two approved ones in Stora Värtan (83_4, 84_3, 84_4, 85_1, 85_4, 86_1, 87_0, 87_2, 87_1, 88_0) are towns and islands drawn on open water. Their sources are open water from edge to edge, with no shore in the cell.
+- **The check's water test wanted blue.** It counted a source pixel as water when blue stood above red and above green. Google's water there is a dull grey-green, about (65, 85, 81) and up to (82, 105, 93): green a little above blue. The test found 0 to 2 % water in those cells, below the 5 % it needs to judge, and the alignment test is skipped on a source with no edges. Nothing was left to fail them. The blue water by Lidingö was caught: those cells are free again.
+- **Grey-green water is now water too:** blue at least 7 above red, green at most 15 above blue, and red more than 70 % of green. Grass and sports turf are as smooth, but far more saturated: (63, 118, 97) and (75, 121, 99) stay land.
+- **A redraw pixel is land only when green or red stands more than 10 above blue,** not 5. The model sometimes draws real water dark teal, (32, 91, 87), green 5 to 7 above blue: at 5 that made a clean cell, 88_1, fail at 2.7 %. Invented trees and roofs stand 22 and more above blue.
+- **Measured over all 219 drawn cells, 57 of them with water:** clean ones 0.023 % and below, invented land 0.26 % and up, limit 0.1 %. The verdict changed in Stora Värtan only. `tools/scan_cells.py stockholm-norr` lists the 26 cells that fail today.
+- **Another seed does not help.** Each of 86_0, 83_3 and 82_3 failed with all four of build_cells' seeds. A cell that is open water to every edge gets land invented on it every time. With the check fixed, build_cells passes such cells by, and they stay holes.
+- **This is the finding of test E4 in `pipeline/docs/forskning-5x/rapport.md` again.** Painting the water smooth before the model did not cure windows over 80 % water. What cured them was laying the water after the model, in the blend, with the render's height to keep shaded quays as land. The grid pipeline has no blend step, so it lost that fix. The reviewer cannot catch it either: the review page shows the redraw, and the source never leaves the builder's machine.
+
 ## 2026-11-29
 
 ### The pipeline that drew the first maps is open

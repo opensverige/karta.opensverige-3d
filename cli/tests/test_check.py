@@ -132,6 +132,66 @@ class CheckTests(unittest.TestCase):
         found = " ".join(problems(source, Image.fromarray(redrawn)))
         self.assertIn("land in the water", found)
 
+    def _open_sea(self, source_colour: tuple[int, int, int], redrawn_colour: tuple[int, int, int]) -> tuple["object", "object"]:
+        """A source that is smooth open water from edge to edge, as Google renders a wide bay, and
+        a redraw of one colour with the model's grain."""
+        import numpy as np
+        from PIL import Image
+
+        rng = np.random.default_rng(9)
+        source = np.clip(np.full((1536, 1536, 3), source_colour) + rng.integers(-2, 3, (1536, 1536, 3)), 0, 255)
+        redrawn = np.clip(np.full((1536, 1536, 3), redrawn_colour) + rng.integers(-3, 4, (1536, 1536, 3)), 0, 255)
+        return Image.fromarray(source.astype(np.uint8)), redrawn.astype(np.uint8)
+
+    def test_a_town_invented_in_grey_green_water_fails(self) -> None:
+        from PIL import Image
+
+        from rutor.check import problems
+
+        # Stora Värtan as Google renders it: green a little above blue, no shore in the cell.
+        source, redrawn = self._open_sea((65, 85, 81), (20, 90, 150))
+        redrawn[300:1300, 500:1400] = (70, 140, 60)
+        found = " ".join(problems(source, Image.fromarray(redrawn)))
+        self.assertIn("land in the water", found)
+
+    def test_grey_green_water_drawn_as_water_passes(self) -> None:
+        from PIL import Image
+
+        from rutor.check import problems
+
+        source, redrawn = self._open_sea((82, 105, 93), (20, 90, 150))
+        # Open water is rightly even: the blank and colour tests leave a sea cell alone.
+        self.assertEqual(problems(source, Image.fromarray(redrawn)), [])
+
+    def test_an_even_redraw_of_a_land_cell_is_still_blank(self) -> None:
+        import numpy as np
+        from PIL import Image
+
+        from rutor.check import problems
+
+        rng = np.random.default_rng(9)
+        even = np.clip(np.full((1536, 1536, 3), (20, 90, 150)) + rng.integers(-3, 4, (1536, 1536, 3)), 0, 255)
+        found = " ".join(problems(self.source, Image.fromarray(even.astype(np.uint8))))
+        self.assertIn("blank", found)
+        self.assertIn("too few colours", found)
+
+    def test_water_drawn_dark_teal_is_not_land(self) -> None:
+        from PIL import Image
+
+        from rutor.check import problems
+
+        source, redrawn = self._open_sea((40, 54, 80), (32, 91, 85))
+        self.assertNotIn("land in the water", " ".join(problems(source, Image.fromarray(redrawn))))
+
+    def test_a_smooth_green_field_is_not_water(self) -> None:
+        from PIL import Image
+
+        from rutor.check import measure
+
+        # Sports turf and grass are as smooth as water, and green above blue, but saturated.
+        source, redrawn = self._open_sea((63, 118, 97), (70, 150, 60))
+        self.assertLess(measure(source, Image.fromarray(redrawn))["water"], 0.01)
+
     def test_posterised_redraw_fails(self) -> None:
         found = " ".join(self.problems(self.good.quantize(16).convert("RGB")))
         self.assertIn("colours", found)
