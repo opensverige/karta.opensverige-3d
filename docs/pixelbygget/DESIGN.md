@@ -66,9 +66,11 @@ The rule that matters: **two neighbouring cells draw identical pixels in their 5
 
 Redraws are not pixel-identical across GPUs and library versions. That is fine: the intake blends neighbours over their overlap, so no seam shows.
 
+Open water from edge to edge gives the model nothing to follow, and it draws a town on it whatever the seed. So after the model, `rutor redraw` finds the source's open water (`rutor/water.py`). Where the model drew it as water, the cell is kept as drawn. Where it drew land on it, the water is laid over that land in the model's own water colours, and the model's drawing is kept within 2 m of every shore, pier and boat. The manifest says whether it did, under `water`.
+
 ## The quality check
 
-`rutor check` compares the redraw with its source. It catches a blank, too dark, posterised, shifted or unchanged redraw, and a redraw of the wrong cell. It was calibrated on 100 redraws. A cell that fails exits with code 5 and cannot be uploaded. The service also refuses a manifest that does not say the check passed.
+`rutor check` compares the redraw with its source. It catches a blank, too dark, posterised, shifted or unchanged redraw, a redraw of the wrong cell, and land drawn on the source's open water. It was calibrated on 100 redraws. A cell that fails exits with code 5 and cannot be uploaded. The service also refuses a manifest that does not say the check passed.
 
 ## Uploads and the inbox
 

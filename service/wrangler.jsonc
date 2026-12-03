@@ -38,7 +38,7 @@
     "PUBLIC_CACHE_SECONDS": "60",
     // The pipeline a sheet made by the tiling is drawn with: the one the CLI ships
     // (cli/rutor/pipeline.py; a test in cli/tests holds them together).
-    "PIPELINE_NOW": "2026.11-a",
+    "PIPELINE_NOW": "2026.12-a",
     // Origins that may read GET endpoints from a browser, comma separated.
     "ALLOWED_ORIGINS": "https://karta.opensverige.se, https://techembassy.se, https://www.techembassy.se"
   }

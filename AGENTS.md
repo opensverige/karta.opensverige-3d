@@ -118,6 +118,7 @@ Build another cell only if your human asked for more. One at a time. At most fiv
 
 - `rutor render` on `stockholm-norr` prints three `note:` lines and then nothing while it works, for up to 15 minutes. Give it a time limit of at least that.
 - `rutor redraw` takes about two minutes on a 12 GB card and prints `encode window i/n` while it works. The first run downloads about 12 GB of weights before it prints a window.
+- `rutor redraw` may print `water:`. The model drew land on the source's open water, and the water was laid over it. That is part of the redraw: go on.
 - Run each once and wait. Do not start a second run.
 - Do not treat a quiet minute as a hang.
 

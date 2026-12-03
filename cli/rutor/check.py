@@ -1,13 +1,17 @@
 """Quality check for a redrawn cell, run before anything is uploaded.
 
 A redraw passes when it has the source's size, is not blank, black, white or
-posterised, differs from the source (it was actually redrawn), and lines up with
-the source. Alignment is skipped for a source with almost no edges (open water). Every limit is a named constant so calibration changes one line.
+posterised, differs from the source (it was actually redrawn), lines up with
+the source, and keeps the source's open water as water. Alignment is skipped for a source with almost no edges (open water),
+and the blank and colour tests for a source that is mostly open water. Every limit is a named constant so calibration changes one line.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+
+from rutor.water import SCALE as WATER_SCALE
+from rutor.water import looks_like_water, small
 
 if TYPE_CHECKING:
     import numpy as np
@@ -32,6 +36,27 @@ MIN_MATCH_PEAK = 0.04
 # 0.039 and up for every cell where the alignment test held.
 EDGE = 60.0
 MIN_STRUCTURE = 0.03
+# Open water in the source must stay water: the model can fill a calm bay with invented
+# islands and houses that still line up well enough to pass the alignment test. rutor redraw
+# lays water over such a bay (rutor/water.py); this test is what stops one it missed. Measured
+# on the whole picture at WATER_SCALE px. Source water is dark and smooth, and either blue or a
+# dull grey-green: Google's water in Stora Värtan is about (65, 85, 81), green a little above
+# blue, and the first version of this check saw none of it, so ten cells of invented town in
+# open water passed. water.looks_like_water says which. The water is shrunk by WATER_SHRINK px
+# so a shoreline drawn a little off does not count. A redraw pixel is land when green or red
+# stands more than LAND_MARGIN above blue: water drawn dark teal has green 5 to 7 above blue,
+# invented trees and roofs 22 and up. Calibrated 2026-12-03 on 57 stockholm-norr redraws with
+# water: clean ones 0.00023 and below, ones with invented land 0.0026 (green specks along a
+# shore) and up. The limit sits in the gap. Below MIN_WATER of open water there is too little
+# to judge.
+WATER_SHRINK = 6
+LAND_MARGIN = 10
+MIN_WATER = 0.05
+MAX_WATER_TO_LAND = 0.001
+# Open water is rightly even: the model's own water has a brightness spread of 1.4 to 6.7, and
+# laid water less. On a cell that is at least MOSTLY_WATER open water the blank and colour tests
+# would measure the water, so they are left out; black, white and land in the water still count.
+MOSTLY_WATER = 0.5
 
 
 def _rgb(image: "Image.Image") -> "np.ndarray":
@@ -89,6 +114,25 @@ def _shift(source: "np.ndarray", redrawn: "np.ndarray") -> tuple[int, int, float
     return int(dx) * factor, int(dy) * factor, float(surface[peak_y, peak_x])
 
 
+def _water(source: "Image.Image", redrawn: "Image.Image") -> tuple[float, float]:
+    """Share of the picture that is open water in the source, and the share of that water the
+    redraw turned into something green or brown."""
+    import numpy as np
+
+    src, out = small(source), small(redrawn)
+    water = looks_like_water(src)
+    padded = np.pad(water, WATER_SHRINK, constant_values=False)
+    core = water.copy()
+    s = WATER_SHRINK
+    for dy, dx in ((-s, 0), (s, 0), (0, -s), (0, s)):
+        core &= padded[s + dy : s + dy + WATER_SCALE, s + dx : s + dx + WATER_SCALE]
+    if not core.any():
+        return 0.0, 0.0
+    r, g, b = out[..., 0], out[..., 1], out[..., 2]
+    land = (g > b + LAND_MARGIN) | (r > b + LAND_MARGIN)
+    return float(core.mean()), float((core & land).sum() / core.sum())
+
+
 def measure(source: "Image.Image", redrawn: "Image.Image") -> dict[str, float]:
     """Every value the check looks at. Sizes must already match."""
     import numpy as np
@@ -100,7 +144,10 @@ def measure(source: "Image.Image", redrawn: "Image.Image") -> dict[str, float]:
     packed = (core[..., 0].astype(np.int64) << 16) | (core[..., 1].astype(np.int64) << 8) | core[..., 2]
     dx, dy, peak = _shift(src, out)
     structure = float((_gradient(src) > EDGE).mean())
+    water, water_to_land = _water(source, redrawn)
     return {
+        "water": water,
+        "water_to_land": water_to_land,
         "structure": structure,
         "brightness_spread": float(lum.std()),
         "near_black": float((lum < NEAR_BLACK).mean()),
@@ -122,18 +169,24 @@ def problems(source: "Image.Image", redrawn: "Image.Image") -> list[str]:
         ]
     values = measure(source, redrawn)
     found: list[str] = []
-    if values["brightness_spread"] < MIN_BRIGHTNESS_SPREAD:
+    mostly_water = values["water"] >= MOSTLY_WATER
+    if values["brightness_spread"] < MIN_BRIGHTNESS_SPREAD and not mostly_water:
         found.append(f"blank: brightness spread {values['brightness_spread']:.1f} (limit {MIN_BRIGHTNESS_SPREAD:.0f})")
     if values["near_black"] >= MAX_NEAR_BLACK:
         found.append(f"too dark: {values['near_black']:.0%} of pixels are near black (limit {MAX_NEAR_BLACK:.0%})")
     if values["near_white"] >= MAX_NEAR_WHITE:
         found.append(f"too bright: {values['near_white']:.0%} of pixels are near white (limit {MAX_NEAR_WHITE:.0%})")
-    if values["colours"] < MIN_COLOURS:
+    if values["colours"] < MIN_COLOURS and not mostly_water:
         found.append(f"too few colours: {values['colours']:.0f} in the centre (limit {MIN_COLOURS})")
     if values["mean_difference"] < MIN_MEAN_DIFFERENCE:
         found.append(
             f"not redrawn: mean difference {values['mean_difference']:.1f} from the source "
             f"(limit {MIN_MEAN_DIFFERENCE:.0f})"
+        )
+    if values["water"] >= MIN_WATER and values["water_to_land"] > MAX_WATER_TO_LAND:
+        found.append(
+            f"land in the water: {values['water_to_land']:.2%} of the source's open water is drawn "
+            f"as land (limit {MAX_WATER_TO_LAND:.1%})"
         )
     if values["structure"] < MIN_STRUCTURE:
         # Mostly water: alignment cannot be measured, the other checks still apply.

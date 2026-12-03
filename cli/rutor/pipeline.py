@@ -7,7 +7,7 @@ move a pin, read the new commit's files first, then change the hash in a pull re
 
 from __future__ import annotations
 
-PIPELINE = "2026.11-a"
+PIPELINE = "2026.12-a"
 MODEL_ID = "addlabsviral/Qwen-Image-2.1-Turbo-4bit"
 LORA_ID = "handful/mndf-pixel-qwen-image-2.1"
 WINDOW = 1024
