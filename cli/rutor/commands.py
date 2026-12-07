@@ -19,7 +19,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
-from rutor import api, config, login, pipeline, redraw_core
+from rutor import api, config, login, pipeline, redraw_core, water
 from rutor.errors import RutorError, bad_input, check_failed, environment, network, refused, wait
 from rutor.manifest import build_manifest, encode_manifest, png_size, sha256_file, write_manifest
 from rutor.check import problems as check_problems
@@ -1015,6 +1015,13 @@ def cmd_redraw(args: argparse.Namespace) -> int:
         image = redraw_core.redraw_image(_open_image(src), pipeline.prompt_for(name), seed)
     except ValueError as exc:
         raise bad_input(str(exc)) from exc
+    # The model invents land on open water that shows nothing to follow: lay the water over it.
+    image, laid = water.lay(_open_image(src), image)
+    if laid.laid:
+        print(
+            f"water: the model drew land on {laid.drawn_wrong:.0%} of the open water; "
+            f"water is laid over it ({laid.open:.0%} of the cell is open water)"
+        )
     out = directory / f"{col}_{row}.png"
     _save_image(image, out)
     rendered_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1027,6 +1034,7 @@ def cmd_redraw(args: argparse.Namespace) -> int:
         rendered_at=rendered_at,
         source_sha256=sha256_file(src),
     )
+    manifest["water"] = {"open": round(laid.open, 4), "drawn_wrong": round(laid.drawn_wrong, 4), "laid": laid.laid}
     print(f"redrawn: {args.sheet} {col}_{row} {out}")
     found = _check_cell(directory, col, row)
     _record_check(manifest, found)

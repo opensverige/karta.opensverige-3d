@@ -43,7 +43,7 @@ cols, rows = 130, 118
 sheet = {
     "id": "goteborg-norr", "city": "goteborg", "name": "Göteborg", "cols": cols, "rows": rows,
     "origin_lat": 57.707, "origin_lon": 11.967, "x_meters": -16384, "y_meters": 13312,
-    "ground_height": 40, "dzi_levels": 18, "pipeline": "2026.11-a", "state": "open", "queue_order": 1,
+    "ground_height": 40, "dzi_levels": 18, "pipeline": "2026.12-a", "state": "open", "queue_order": 1,
     "mask": [[c, r] for r in range(rows) for c in range(cols)],
 }
 request = urllib.request.Request(

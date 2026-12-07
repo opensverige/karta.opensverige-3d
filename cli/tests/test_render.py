@@ -681,12 +681,17 @@ class RenderTests(unittest.TestCase):
             seen["seed"] = seed
             return _FakeImage()
 
+        from rutor.water import Laid
+
         previous = _install_fake_pil()
         try:
             with (
                 patch("rutor.redraw_core.preflight_message", return_value=None),
                 patch("rutor.redraw_core.redraw_image", side_effect=fake_redraw),
+                patch("rutor.water.lay", side_effect=lambda source, image: (image, Laid(0.0, 0.0, False))),
                 patch("rutor.commands.check_problems", return_value=[]),
+                # The machine's own card would be named here; the manifest is what is tested.
+                patch("rutor.commands._gpu_name", return_value="unknown"),
             ):
                 code, out, err = self.run_cmd(["redraw", "goteborg-norr", "64_59", "--seed", "7"])
         finally:
@@ -694,6 +699,7 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(err, "")
         self.assertEqual(code, 0)
         self.assertIn("pin: none set for", out)
+        self.assertNotIn("water:", out)
         self.assertEqual(
             seen["prompt"],
             "Repaint this 3D map render as mndfstyle isometric pixel-art map of "
@@ -704,7 +710,7 @@ class RenderTests(unittest.TestCase):
         manifest_path = work / "64_59.manifest.json"
         self.assertEqual(png.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        self.assertEqual(manifest["pipeline"], "2026.11-a")
+        self.assertEqual(manifest["pipeline"], "2026.12-a")
         self.assertEqual(manifest["seed"], 7)
         self.assertEqual(manifest["width"], 1536)
         self.assertEqual(manifest["height"], 1536)
@@ -714,3 +720,39 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(len(manifest["sha256"]), 64)
         self.assertEqual(manifest["check"], "ok")
         self.assertEqual(manifest["check_problems"], [])
+        self.assertEqual(manifest["water"], {"open": 0.0, "drawn_wrong": 0.0, "laid": False})
+
+    def test_redraw_lays_water_where_the_model_drew_land_on_it(self) -> None:
+        from rutor.water import Laid
+
+        self.svc.state["sheets"] = {"goteborg-norr": _sheet()}
+        work = self.root / "work" / "goteborg-norr"
+        work.mkdir(parents=True)
+        (work / "64_59.src.png").write_bytes(minimal_png(1536, 1536))
+        drawn, laid_image = _FakeImage(), _FakeImage()
+        saved: list[object] = []
+        laid_image.save = lambda path, *a, **k: (saved.append(path), Path(str(path)).write_bytes(minimal_png(1536, 1536)))  # type: ignore[method-assign]
+        handed: list[object] = []
+
+        def fake_lay(source: object, image: object) -> tuple[object, Laid]:
+            handed.append(image)
+            return laid_image, Laid(0.9412, 0.6523, True)
+
+        previous = _install_fake_pil()
+        try:
+            with (
+                patch("rutor.redraw_core.preflight_message", return_value=None),
+                patch("rutor.redraw_core.redraw_image", return_value=drawn),
+                patch("rutor.water.lay", side_effect=fake_lay),
+                patch("rutor.commands.check_problems", return_value=[]),
+            ):
+                code, out, err = self.run_cmd(["redraw", "goteborg-norr", "64_59", "--seed", "7"])
+        finally:
+            _restore_pil(previous[0], previous[1])
+        self.assertEqual((code, err), (0, ""))
+        # The model's picture goes to the water step, and what comes back is what is saved.
+        self.assertEqual(handed, [drawn])
+        self.assertEqual(saved, [work / "64_59.png"])
+        self.assertIn("water: the model drew land on 65% of the open water; water is laid over it (94% of the cell is open water)", out)
+        manifest = json.loads((work / "64_59.manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["water"], {"open": 0.9412, "drawn_wrong": 0.6523, "laid": True})

@@ -448,9 +448,9 @@ class ChecksTests(_OwnHome):
         self.assertEqual(app.price(fetch=fetch_flat, clock=lambda: now), {"decision": "RUN", "after": ""})
 
     def test_an_old_pipeline_is_not_current(self) -> None:
-        old = app.version({"pipeline": "2026.12-a"})
+        old = app.version({"pipeline": "2027.01-a"})
         self.assertFalse(old["current"])
-        self.assertEqual(old["wanted"], "2026.12-a")
+        self.assertEqual(old["wanted"], "2027.01-a")
         self.assertEqual(old["mine"], pipeline.PIPELINE)
         self.assertTrue(app.version({"pipeline": pipeline.PIPELINE})["current"])
         blank = app.version({})

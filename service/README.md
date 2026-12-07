@@ -126,7 +126,7 @@ with `malmo-norr.json`:
   "y_meters": 3584,
   "ground_height": 0,
   "dzi_levels": 17,
-  "pipeline": "2026.11-a",
+  "pipeline": "2026.12-a",
   "state": "done",
   "queue_order": 2,
   "kind": "google",
